@@ -1,14 +1,81 @@
 
 <!--
-SPDX-FileCopyrightText: 2022-2025 Julian Amann <dev@vertexwahn.de>
+SPDX-FileCopyrightText: 2022-2026 Julian Amann <dev@vertexwahn.de>
 SPDX-License-Identifier: Apache-2.0
 -->
 
-
-[![Support Ukraine](https://img.shields.io/badge/Support-Ukraine-FFD500?style=flat&labelColor=005BBB)](https://opensource.fb.com/support-ukraine) [<img src="docs/logo/bazel_logo.svg" alt="Bazel logo" width="24" height="24" />](https://bazel.build/) [<img src="docs/logo/qt-svgrepo-com.svg" alt="Qt logo" width="24" height="24" />](https://www.qt.io/product/qt6)
+[![Support Ukraine](https://img.shields.io/badge/Support-Ukraine-005BBB?labelColor=FFD500)](https://novaukraine.org/) [<img src="docs/logo/bazel_logo.svg" alt="Bazel logo" width="24" height="24" />](https://bazel.build/) [<img src="docs/logo/qt-svgrepo-com.svg" alt="Qt logo" width="24" height="24" />](https://www.qt.io/product/qt6)
 
 # Bazel rules for Qt6
 
+## Quick start
+
+This project uses [Bazel](https://bazel.build/) as a build system.
+The current used version of Bazel is defined in [.bazelversion](tests/.bazelversion).
+
+**Prerequisites:**
+
+The following tools should be installed:
+- [Git](https://git-scm.com/)
+- [Bazel](https://bazel.build/install)
+- A C++ compiler (GCC, Visual Studio, Clang, etc.)
+
+On Linux, you also need to install the following system packages, which provide the symbols needed for linking
+(the CI installs the same list). Without them, linking fails with errors like
+`libEGL.so.1, needed by libQt6Gui.so, not found`:
+
+```shell
+sudo apt-get update && \
+sudo apt-get install -y  \
+  libegl-dev \
+  libegl1-mesa-dev \
+  libfontconfig1-dev \
+  libgl-dev \
+  libgl1-mesa-dev \
+  libpcsclite-dev \
+  libpulse-dev \
+  libva-dev \
+  libx11-xcb-dev \
+  libxcb-cursor-dev \
+  libxcb-icccm4-dev \
+  libxcb-image0-dev \
+  libxcb-keysyms1-dev \
+  libxcb-randr0-dev \
+  libxcb-render-util0-dev \
+  libxcb-shape0-dev \
+  libxcb-sync-dev \
+  libxcb-xfixes0-dev \
+  libxkbcommon-dev \
+  libxkbcommon-x11-dev
+```
+
+**Checkout, build, and run:**
+
+```shell
+git clone https://github.com/Vertexwahn/rules_qt6
+cd rules_qt6/tests
+bazel run //hello_world:hello_world
+```
+
+**Expected output**
+
+The expected output should be similar (depending on your platform) to the following screenshots:
+
+*Windows*
+
+![Screenshot of HelloWorld demo on Windows 11](/docs/screenshots/hello_world_Windows11.png)
+
+*Ubuntu*
+
+![Screenshot of HelloWorld demo on Ubuntu 26.04](/docs/screenshots/hello_world_Ubuntu26.04.png)
+
+*macOS*
+
+![Screenshot of HelloWorld demo on macOS](/docs/screenshots/hello_world_macOS15_M1.png)
+
+**More Examples**
+
+More examples can be found in the [tests](tests) directory.
 
 ## Goal 
 
@@ -85,6 +152,10 @@ qt_cc_binary(
 )
 ```
 
+`qt_cc_library` runs moc on its `hdrs` with the include paths, defines and headers of its `deps` (and its own `defines`
+and `local_defines`) - macros from included headers, e.g. `namespace` macros around `Q_OBJECT` classes, are expanded
+also in sandboxed builds.
+
 Further options of `qt.install`:
 
 - `qt.install(os = "windows", version = "6.8.3")` selects the Qt version for one platform
@@ -114,74 +185,6 @@ python3 extension/versions/generate.py 6.12.1
 Afterwards, add the new version to [`extension/qt_versions.bzl`](extension/qt_versions.bzl)
 and to the CI matrix ([`.github/workflows/bazel_build.yml`](.github/workflows/bazel_build.yml)).
 
-## Quick start
-
-This project uses [Bazel](https://bazel.build/) as a build system. 
-The current used version of Bazel is defined in [.bazelversion](tests/.bazelversion).
-
-**Prerequisites:**
-
-The following tools should be installed:
-- [Git](https://git-scm.com/)
-- [Bazel](https://bazel.build/install)
-- A C++ compiler (GCC, Visual Studio, Clang, etc.)
-
-On Linux, you also need to install the following system packages, which provide the symbols needed for linking
-(the CI installs the same list). Without them, linking fails with errors like
-`libEGL.so.1, needed by libQt6Gui.so, not found`:
-
-```shell
-sudo apt-get update && \
-sudo apt-get install -y  \
-  libegl-dev \
-  libegl1-mesa-dev \
-  libfontconfig1-dev \
-  libgl-dev \
-  libgl1-mesa-dev \
-  libpcsclite-dev \
-  libpulse-dev \
-  libva-dev \
-  libx11-xcb-dev \
-  libxcb-cursor-dev \
-  libxcb-icccm4-dev \
-  libxcb-image0-dev \
-  libxcb-keysyms1-dev \
-  libxcb-randr0-dev \
-  libxcb-render-util0-dev \
-  libxcb-shape0-dev \
-  libxcb-sync-dev \
-  libxcb-xfixes0-dev \
-  libxkbcommon-dev \
-  libxkbcommon-x11-dev
-```
-
-**Checkout, build, and run:**
-
-```shell
-git clone https://github.com/Vertexwahn/rules_qt6
-cd rules_qt6/tests
-bazel run //hello_world:hello_world
-```
-
-**Expected output**
-
-The expected output should be similar (depending on your platform) to the following screenshots:
-
-*Windows*
-
-![Screenshot of HelloWorld demo on Windows 11](/docs/screenshots/hello_world_Windows11.png)
-
-*Ubuntu*
-
-![Screenshot of HelloWorld demo on Ubuntu 26.04](/docs/screenshots/hello_world_Ubuntu26.04.png)
-
-*macOS*
-
-![Screenshot of HelloWorld demo on macOS](/docs/screenshots/hello_world_macOS15_M1.png)
-
-**More Examples**
-
-More examples can be found in the [tests](tests) directory.
 ## Contributions are welcomed
 
 Any improvements to the Qt6 build experience using Bazel are always welcome.
@@ -195,6 +198,7 @@ If you name no specific license, I assume you are fine with the current used lic
 | Project                                                                                               | Bzlmod Support | Platform Support      | Build Type  | Last Commit Checked      |
 | ----------------------------------------------------------------------------------------------------- | -------------- | --------------------- | ----------- | ----------------- |
 | [aabtop/rules_qt](https://github.com/aabtop/rules_qt)                                                 | no             | Windows, Linux        | Prebuild    | June 21, 2021     |
+| [asymingt/qt_bazel_workspace](https://github.com/asymingt/qt_bazel_workspace)                         | yes            | Linux, macOS, Windows | From Source | October 26, 2026  |
 | [bbreslauer/qt-bazel-example](https://github.com/bbreslauer/qt-bazel-example)                         | no             | Linux                 | Prebuild    | April 5, 2020     |
 | [FirasRomaneh/QT5WithBazel](https://github.com/FirasRomaneh/QT5WithBazel)                             | no             | Linux                 | Prebuild    | August 2, 2022    |
 | [gwkawano/bazel_qt](https://github.com/gwkawano/bazel_qt)                                             | no             | Linux                 | Prebuild    | June 5, 2020      |
@@ -202,6 +206,9 @@ If you name no specific license, I assume you are fine with the current used lic
 | [justbuchanan/bazel_rules_qt](https://github.com/justbuchanan/bazel_rules_qt)                         | no             | Linux, macOS, Windows | Prebuild    | November 13, 2024 |
 | [kklochkov/rules_qt](https://github.com/kklochkov/rules_qt)                                           | yes            | Linux, macOS          | Prebuild & From Source | July 25, 2026 |
 | [The-OpenROAD-Project/qt_bazel_prebuilts](https://github.com/The-OpenROAD-Project/qt_bazel_prebuilts) | yes            | ???                   | From Source | Jul 15, 2025      |
+
+The most promising alternative to this project is [asymingt/qt_bazel_workspace](https://github.com/asymingt/qt_bazel_workspace).
+Building Qt from source using Bazel can avoid all the struggle with prebuilt Qt binaries for different platforms.
 
 ## License
 

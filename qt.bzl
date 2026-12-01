@@ -3,6 +3,8 @@
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 
 _TOOLCHAIN_TYPE = "@rules_qt//tools:toolchain_type"
 
@@ -68,10 +70,32 @@ def qt_ui_library(name, ui, deps, target_compatible_with = [], **kwargs):
 
 def _gen_moc(ctx):
     executable, tools = _qt_tool(ctx, "moc")
+
+    # moc preprocesses the header like a compiler (e.g. to expand namespace macros of included headers) - it gets the
+    # include paths, defines and headers of the dependencies, otherwise includes are not found in a sandbox
+    compilation_context = cc_common.merge_compilation_contexts(
+        compilation_contexts = [dep[CcInfo].compilation_context for dep in ctx.attr.deps if CcInfo in dep],
+    )
+    args = ctx.actions.args()
+    args.add(ctx.file.hdr)
+    args.add("-o", ctx.outputs.out)
+    args.add("-f" + ctx.attr.include)
+    args.add("-I" + (ctx.label.workspace_root or "."))
+    args.add_all(compilation_context.quote_includes, format_each = "-I%s")
+    args.add_all(compilation_context.includes, format_each = "-I%s")
+    args.add_all(compilation_context.system_includes, format_each = "-I%s")
+    args.add_all(compilation_context.framework_includes, format_each = "-F%s")
+    args.add_all(compilation_context.defines, format_each = "-D%s")
+    args.add_all(ctx.attr.defines, format_each = "-D%s")
+
+    # moc reads one argument per line from @file - keeps the command line short on Windows
+    args.use_param_file("@%s", use_always = True)
+    args.set_param_file_format("multiline")
+
     ctx.actions.run(
-        inputs = [ctx.file.hdr],
+        inputs = depset(ctx.files.hdrs + [ctx.file.hdr], transitive = [compilation_context.headers]),
         outputs = [ctx.outputs.out],
-        arguments = [ctx.file.hdr.path, "-o", ctx.outputs.out.path, "-f" + ctx.attr.include],
+        arguments = [args],
         executable = executable,
         tools = tools,
         execution_requirements = _execution_requirements(ctx),
@@ -84,7 +108,10 @@ gen_moc = rule(
     implementation = _gen_moc,
     doc = "Runs the Qt Meta-Object Compiler (moc) on a header.",
     attrs = {
+        "defines": attr.string_list(doc = "Defines of the library (`defines` and `local_defines`)."),
+        "deps": attr.label_list(doc = "Dependencies of the library - their include paths, defines and headers are passed to moc."),
         "hdr": attr.label(allow_single_file = True, mandatory = True, doc = "Header with Q_OBJECT classes."),
+        "hdrs": attr.label_list(allow_files = True, doc = "Further headers of the library that `hdr` may include."),
         "include": attr.string(mandatory = True, doc = "Path of the header in the `#include` of the generated file."),
         "out": attr.output(mandatory = True, doc = "Generated C++ file."),
     },
@@ -255,6 +282,9 @@ def qt_cc_library(name, srcs, hdrs, normal_hdrs = [], deps = None, copts = [], t
         gen_moc(
             name = moc_name,
             hdr = hdr,
+            hdrs = hdrs + normal_hdrs,
+            deps = deps or [],
+            defines = kwargs.get("defines", []) + kwargs.get("local_defines", []),
             include = header_path,
             out = moc_name + ".cpp",
             target_compatible_with = target_compatible_with,
