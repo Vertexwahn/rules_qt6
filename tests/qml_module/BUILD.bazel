@@ -1,0 +1,46 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_qt//:qt.bzl", "qt_cc_library", "qt_cc_test", "qt_qml_module")
+
+qt_cc_library(
+    name = "counter",
+    srcs = ["counter.cpp"],
+    hdrs = ["counter.h"],
+    deps = [
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_qml",
+    ],
+)
+
+qt_qml_module(
+    name = "demo_module",
+    srcs = ["Main.qml"],
+    hdrs = ["counter.h"],
+    uri = "Demo",
+    deps = [":counter"],
+)
+
+# Link all of it: its static initialisers register the QML module.
+cc_library(
+    name = "demo",
+    srcs = [":demo_module"],
+    includes = ["."],
+    deps = [
+        ":counter",
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_qml",
+    ],
+    alwayslink = True,
+)
+
+qt_cc_test(
+    name = "qml_module_test",
+    srcs = ["qml_module_test.cpp"],
+    moc_srcs = ["qml_module_test.cpp"],
+    deps = [
+        ":counter",
+        ":demo",
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_qml",
+        "@rules_qt//:qt_test",
+    ],
+)

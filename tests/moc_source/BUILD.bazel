@@ -1,0 +1,11 @@
+load("@rules_qt//:qt.bzl", "qt_cc_test")
+
+qt_cc_test(
+    name = "moc_source_test",
+    srcs = ["moc_source_test.cpp"],
+    moc_srcs = ["moc_source_test.cpp"],
+    deps = [
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_test",
+    ],
+)

@@ -1,6 +1,6 @@
 # BUILD file of the Qt repository for Linux (x86_64) created by the `qt` module extension
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_qt//extension/qt:qt_libraries.bzl", "QT_LIBRARIES")
+load("@rules_qt//extension/qt:qt_libraries.bzl", "QT_LIBRARIES", "qt_lib_define")
 
 [
     cc_library(
@@ -23,14 +23,16 @@ load("@rules_qt//extension/qt:qt_libraries.bzl", "QT_LIBRARIES")
             ],
             allow_empty = True,
         ),
+        defines = [qt_lib_define(include_folder)],
         includes = [
             "include",
             "include/%s" % include_folder,
         ],
         target_compatible_with = ["@platforms//os:linux"],
         visibility = ["//visibility:public"],
+        deps = [":%s_linux" % dependency.lstrip(":") for dependency in dependencies],
     )
-    for name, include_folder, library_name, _ in QT_LIBRARIES
+    for name, include_folder, library_name, dependencies in QT_LIBRARIES
 ]
 
 cc_library(
@@ -61,6 +63,33 @@ filegroup(
 )
 
 filegroup(
+    name = "lconvert",
+    srcs = glob(
+        ["bin/lconvert"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "repc",
+    srcs = glob(
+        ["libexec/repc"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "qmltyperegistrar",
+    srcs = glob(
+        ["libexec/qmltyperegistrar"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
     name = "plugin_files",
     srcs = glob(["plugins/**/*"]),
     visibility = ["//visibility:public"],
@@ -68,10 +97,13 @@ filegroup(
 
 filegroup(
     name = "lib_files",
-    srcs = glob([
-        "lib/**/*.so*",
-        "lib/**/libicu*",
-    ]),
+    srcs = glob(
+        [
+            "lib/**/*.so*",
+            "lib/**/libicu*",
+        ],
+        allow_empty = True,
+    ),
     visibility = ["//visibility:public"],
 )
 

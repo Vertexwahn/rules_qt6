@@ -1,0 +1,48 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_qt//:qt.bzl", "gen_moc", "qt_cc_test", "qt_repc")
+
+# The prebuilt Qt for Windows has no Qt Remote Objects.
+COMPATIBLE = select({
+    "@platforms//os:windows": ["@platforms//:incompatible"],
+    "//conditions:default": [],
+})
+
+qt_repc(
+    name = "switch_source",
+    srcs = ["switch.rep"],
+    target_compatible_with = COMPATIBLE,
+    type = "source",
+)
+
+gen_moc(
+    name = "switch_source_moc",
+    out = "moc_rep_switch_source.cpp",
+    include = "rep_switch_source.h",
+    hdr = ":switch_source",
+    target_compatible_with = COMPATIBLE,
+    deps = ["@rules_qt//:qt_remote_objects"],
+)
+
+cc_library(
+    name = "switch",
+    srcs = [":switch_source_moc"],
+    hdrs = [":switch_source"],
+    includes = ["."],
+    target_compatible_with = COMPATIBLE,
+    deps = [
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_remote_objects",
+    ],
+)
+
+qt_cc_test(
+    name = "repc_test",
+    srcs = ["repc_test.cpp"],
+    moc_srcs = ["repc_test.cpp"],
+    target_compatible_with = COMPATIBLE,
+    deps = [
+        ":switch",
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_test",
+    ],
+)

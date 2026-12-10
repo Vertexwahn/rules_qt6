@@ -1,0 +1,5 @@
+class Switch
+{
+    PROP(bool on = false);
+    SLOT(void toggle());
+};
