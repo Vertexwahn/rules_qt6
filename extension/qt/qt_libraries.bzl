@@ -66,7 +66,8 @@ QT_LIBRARIES = [
     ("qml_charts", "QtChartsQml", "Qt6ChartsQml", [":qt_quick", ":qt_qml", ":qt_charts", ":qt_opengl", ":qt_widgets", ":qt_gui", ":qt_core"]),
     ("qml_workerscript", "QtQmlWorkerScript", "Qt6QmlWorkerScript", [":qt_qml", ":qt_network", ":qt_core"]),
     ("qml_multimedia_quick", "QtMultimediaQuick", "Qt6MultimediaQuick", [":qt_multimedia", ":qt_quick", ":qt_gui", ":qt_qml", ":qt_core"]),
-    ("qml", "QtQml", "Qt6Qml", [":qt_core", ":qt_network"]),
+    ("qml_integration", "QtQmlIntegration", "Qt6QmlIntegration", []),
+    ("qml", "QtQml", "Qt6Qml", [":qt_qml_integration", ":qt_core", ":qt_network"]),
     ("qml_core", "QtQmlCore", "Qt6QmlCore", [":qt_qml", "qt_core"]),
     ("qml_models", "QtQmlModels", "Qt6QmlModels", [":qt_qml", "qt_core"]),
     ("qml_local_storage", "QtQmlLocalStorage", "Qt6QmlLocalStorage", [":qt_qml", ":qt_sql", ":qt_core"]),
@@ -189,3 +190,8 @@ QT_LIBRARIES = [
     #("gamepad_legacy", "QtGamepadLegacy", "Qt6GamepadLegacy", [":qt_core"]),
     #("gamepad_legacy_quick", "QtGamepadLegacyQuick", "Qt6GamepadLegacyQuick", [":qt_quick", ":qt_qml"]),
 ]
+
+def qt_lib_define(include_folder):
+    """The define that CMake and qmake set for code that uses the module, e.g. QT_CORE_LIB for QtCore."""
+    module = include_folder[len("Qt"):].upper()
+    return "QT_%s_LIB" % ("TESTLIB" if module == "TEST" else module)

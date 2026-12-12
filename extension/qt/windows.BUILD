@@ -1,7 +1,7 @@
 # BUILD file of the Qt repository for Windows (x86_64, MSVC) created by the `qt` module extension
 load("@rules_cc//cc:cc_import.bzl", "cc_import")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_qt//extension/qt:qt_libraries.bzl", "QT_LIBRARIES")
+load("@rules_qt//extension/qt:qt_libraries.bzl", "QT_LIBRARIES", "qt_lib_define")
 
 # Create a mapping of available libraries by checking what .lib files exist
 _available_libs = glob(["lib/Qt6*.lib"])
@@ -30,16 +30,38 @@ _available_lib_names = [lib.replace("lib/", "").replace(".lib", "") for lib in _
             ["include/%s/**" % include_folder],
             allow_empty = True,
         ),
+        defines = [qt_lib_define(include_folder)],
         includes = [
             "include",
             "include/%s" % include_folder,
         ],
         target_compatible_with = ["@platforms//os:windows"],
         visibility = ["//visibility:public"],
-        deps = [":qt_%s_windows_import" % name],
+        deps = [":qt_%s_windows_import" % name] + [":%s_windows" % dependency.lstrip(":") for dependency in dependencies],
     )
-    for name, include_folder, library_name, _ in QT_LIBRARIES
+    for name, include_folder, library_name, dependencies in QT_LIBRARIES
     if library_name in _available_lib_names
+]
+
+# Modules with headers only (e.g. QtQmlIntegration) have no .lib
+[
+    cc_library(
+        name = "qt_%s_windows" % name,
+        hdrs = glob(["include/%s/**" % include_folder]),
+        defines = [qt_lib_define(include_folder)],
+        includes = [
+            "include",
+            "include/%s" % include_folder,
+        ],
+        target_compatible_with = ["@platforms//os:windows"],
+        visibility = ["//visibility:public"],
+        deps = [":%s_windows" % dependency.lstrip(":") for dependency in dependencies],
+    )
+    for name, include_folder, library_name, dependencies in QT_LIBRARIES
+    if library_name not in _available_lib_names and glob(
+        ["include/%s/*" % include_folder],
+        allow_empty = True,
+    )
 ]
 
 # Create stub libraries for Qt modules that don't exist on Windows
@@ -51,8 +73,11 @@ _available_lib_names = [lib.replace("lib/", "").replace(".lib", "") for lib in _
         target_compatible_with = ["@platforms//os:windows"],
         visibility = ["//visibility:public"],
     )
-    for name, _, library_name, _ in QT_LIBRARIES
-    if library_name not in _available_lib_names
+    for name, include_folder, library_name, _ in QT_LIBRARIES
+    if library_name not in _available_lib_names and not glob(
+        ["include/%s/*" % include_folder],
+        allow_empty = True,
+    )
 ]
 
 # Qt plugins (e.g. QML modules) depend on Qt libraries that an application does not link itself.
@@ -113,6 +138,33 @@ filegroup(
 )
 
 filegroup(
+    name = "lconvert",
+    srcs = glob(
+        ["bin/lconvert.exe"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "repc",
+    srcs = glob(
+        ["bin/repc.exe"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "qmltyperegistrar",
+    srcs = glob(
+        ["bin/qmltyperegistrar.exe"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
     name = "plugin_files",
     srcs = glob(["plugins/**/*"]),
     visibility = ["//visibility:public"],
@@ -136,5 +188,14 @@ exports_files(
         "plugins",
         "lib",
     ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "metatypes_files",
+    srcs = glob(
+        ["metatypes/**/*"],
+        allow_empty = True,
+    ),
     visibility = ["//visibility:public"],
 )

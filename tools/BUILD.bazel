@@ -6,36 +6,56 @@ toolchain_type(name = "toolchain_type")
 
 qt_toolchain(
     name = "qt_linux",
+    lconvert = "@qt_linux_x86_64//:lconvert",
+    metatypes = ["@qt_linux_x86_64//:metatypes_files"],
     moc = "@qt_linux_x86_64//:moc",
+    qmltyperegistrar = "@qt_linux_x86_64//:qmltyperegistrar",
     rcc = "@qt_linux_x86_64//:rcc",
+    repc = "@qt_linux_x86_64//:repc",
     uic = "@qt_linux_x86_64//:uic",
 )
 
 qt_toolchain(
     name = "qt_linux_aarch64",
+    lconvert = "@qt_linux_aarch64//:lconvert",
+    metatypes = ["@qt_linux_aarch64//:metatypes_files"],
     moc = "@qt_linux_aarch64//:moc",
+    qmltyperegistrar = "@qt_linux_aarch64//:qmltyperegistrar",
     rcc = "@qt_linux_aarch64//:rcc",
+    repc = "@qt_linux_aarch64//:repc",
     uic = "@qt_linux_aarch64//:uic",
 )
 
 qt_toolchain(
     name = "qt_osx",
+    lconvert = "@qt_mac_x86_64//:lconvert",
+    metatypes = ["@qt_mac_x86_64//:metatypes_files"],
     moc = "@qt_mac_x86_64//:moc",
+    qmltyperegistrar = "@qt_mac_x86_64//:qmltyperegistrar",
     rcc = "@qt_mac_x86_64//:rcc",
+    repc = "@qt_mac_x86_64//:repc",
     uic = "@qt_mac_x86_64//:uic",
 )
 
 qt_toolchain(
     name = "qt_osx_M1",
+    lconvert = "@qt_mac_aarch64//:lconvert",
+    metatypes = ["@qt_mac_aarch64//:metatypes_files"],
     moc = "@qt_mac_aarch64//:moc",
+    qmltyperegistrar = "@qt_mac_aarch64//:qmltyperegistrar",
     rcc = "@qt_mac_aarch64//:rcc",
+    repc = "@qt_mac_aarch64//:repc",
     uic = "@qt_mac_aarch64//:uic",
 )
 
 qt_toolchain(
     name = "qt_windows",
+    lconvert = "@qt_windows_x86_64//:lconvert",
+    metatypes = ["@qt_windows_x86_64//:metatypes_files"],
     moc = "@qt_windows_x86_64//:moc",
+    qmltyperegistrar = "@qt_windows_x86_64//:qmltyperegistrar",
     rcc = "@qt_windows_x86_64//:rcc",
+    repc = "@qt_windows_x86_64//:repc",
     uic = "@qt_windows_x86_64//:uic",
 )
 
