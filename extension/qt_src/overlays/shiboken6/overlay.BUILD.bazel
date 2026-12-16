@@ -1,3 +1,4 @@
+load("//:shiboken.bzl", "py_abi3_import_lib")
 load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
 load("@qt//:qt.bzl", "qt_cc_binary", "qt_cc_library")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
@@ -311,10 +312,28 @@ cc_library(
     deps = ["@rules_python//python/cc:current_py_cc_headers_abi3"],
 )
 
-# libshiboken6.abi3.so.6.10, as in upstream wheels. Python symbols are left
-# undefined and resolved from the interpreter at load time.
+py_abi3_import_lib(
+    name = "py_abi3_import_lib",
+)
+
+# libshiboken6.abi3.so.<M>.<m> (Linux), .dylib (macOS), .dll (Windows).
+# On Unix, Python symbols are left undefined and resolved from the interpreter
+# at load time; on Windows they link against python3.lib via py_abi3_import_lib.
 cc_shared_library(
     name = "libshiboken_shared",
-    shared_lib_name = "libshiboken6.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    additional_linker_inputs = select({
+        "@platforms//os:windows": [":py_abi3_import_lib"],
+        "//conditions:default": [],
+    }),
+    shared_lib_name = select({
+        "@platforms//os:macos": "libshiboken6.abi3." + QT_VERSION_MAJOR_MINOR + ".dylib",
+        "@platforms//os:windows": "libshiboken6.abi3.dll",
+        "//conditions:default": "libshiboken6.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    }),
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-undefined,dynamic_lookup"],
+        "@platforms//os:windows": ["$(execpath :py_abi3_import_lib)"],
+        "//conditions:default": [],
+    }),
     deps = [":libshiboken"],
 )

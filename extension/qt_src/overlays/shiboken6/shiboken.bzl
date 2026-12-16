@@ -24,13 +24,33 @@ load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain", "use_cc_toolcha
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 
-def _target_flag(flags):
-    """Returns the `--target=<triple>` the toolchain compiles for, if any."""
+def _target_triple(flags):
+    """Returns the target triple from `--target=` or `-target`, if any."""
     for i, f in enumerate(flags):
         if f.startswith("--target="):
-            return f
+            return f[len("--target="):]
         if f == "-target" and i + 1 < len(flags):
-            return "--target=" + flags[i + 1]
+            return flags[i + 1]
+    return None
+
+def _toolchain_clang_options(flags):
+    """Returns target flags from the C++ toolchain for libclang."""
+    opts = []
+    triple = _target_triple(flags)
+    if triple:
+        opts.append("--target=" + triple)
+    for f in flags:
+        if f.startswith("-mmacosx-version-min=") or f.startswith("-mtargetos="):
+            opts.append(f)
+    return opts
+
+def _toolchain_sysroot(flags):
+    """Returns the toolchain's sysroot path from `-isysroot` or `--sysroot=`, if any."""
+    for i, f in enumerate(flags):
+        if f == "-isysroot" and i + 1 < len(flags):
+            return flags[i + 1]
+        if f.startswith("--sysroot="):
+            return f[len("--sysroot="):]
     return None
 
 def _toolchain_include_dirs(flags):
@@ -39,14 +59,36 @@ def _toolchain_include_dirs(flags):
     n = len(flags)
     for i in range(n):
         f = flags[i]
-        if f in ("-isystem", "-cxx-isystem", "-idirafter") and i + 1 < n:
+        if f in ("-isystem", "-cxx-isystem", "-stdlib++-isystem", "-idirafter") and i + 1 < n:
             dirs.append(flags[i + 1])
+        elif f.startswith("-stdlib++-isystem") and len(f) > len("-stdlib++-isystem"):
+            dirs.append(f[len("-stdlib++-isystem"):])
         elif f.startswith("-isystem") and len(f) > len("-isystem"):
             dirs.append(f[len("-isystem"):])
         elif (f == "-Xclang" and i + 3 < n and
               flags[i + 1] in ("-internal-isystem", "-internal-externc-isystem") and
               flags[i + 2] == "-Xclang"):
             dirs.append(flags[i + 3])
+        elif f.startswith("-resource-dir="):
+            dirs.append(f[len("-resource-dir="):] + "/include")
+    sysroot = _toolchain_sysroot(flags)
+    if sysroot:
+        dirs.append(sysroot + "/usr/include")
+    return dirs
+
+def _toolchain_framework_dirs(flags):
+    """Returns framework search directories from the toolchain (macOS SDK)."""
+    dirs = []
+    n = len(flags)
+    for i in range(n):
+        f = flags[i]
+        if f in ("-iframework", "-F") and i + 1 < n:
+            dirs.append(flags[i + 1])
+        elif f.startswith("-F") and len(f) > 2:
+            dirs.append(f[2:])
+    sysroot = _toolchain_sysroot(flags)
+    if sysroot and ("apple" in (_target_triple(flags) or "") or "darwin" in (_target_triple(flags) or "")):
+        dirs.append(sysroot + "/System/Library/Frameworks")
     return dirs
 
 def _shiboken_generate_impl(ctx):
@@ -95,24 +137,35 @@ def _shiboken_generate_impl(ctx):
     out = ctx.actions.declare_directory(ctx.label.name)
     logs = ctx.actions.declare_directory(ctx.label.name + "_logs")
 
+    path_sep = ctx.configuration.host_path_separator
     args = ctx.actions.args()
     args.add("--generator-set=shiboken")
     args.add("--output-directory=" + out.path)
     args.add("--language-level=" + ctx.attr.language_level)
-    args.add_joined(depset(include_dirs), join_with = ":", format_joined = "--include-paths=%s")
-    args.add_joined(depset(typesystem_dirs), join_with = ":", format_joined = "--typesystem-paths=%s")
+    args.add_joined(depset(include_dirs), join_with = path_sep, format_joined = "--include-paths=%s")
+    args.add_joined(depset(typesystem_dirs), join_with = path_sep, format_joined = "--typesystem-paths=%s")
     args.add_joined(
         _toolchain_include_dirs(toolchain_flags),
-        join_with = ":",
+        join_with = path_sep,
         format_joined = "--system-include-paths=%s",
     )
+    framework_dirs = _toolchain_framework_dirs(toolchain_flags)
+    if framework_dirs:
+        args.add_joined(
+            depset(framework_dirs),
+            join_with = path_sep,
+            format_joined = "--framework-include-paths=%s",
+        )
+    triple = _target_triple(toolchain_flags) or ""
+    if "apple" in triple or "darwin" in triple:
+        args.add("--platform=darwin")
+    elif "windows" in triple or "mingw" in triple:
+        args.add("--platform=windows")
     args.add("--compiler=clang")
     args.add("--compiler-path=" + compiler)
     args.add("--compiler-argument=-nostdinc")
     args.add("--clang-option=-nostdinc")
-    target = _target_flag(toolchain_flags)
-    if target:
-        args.add("--clang-option=" + target)
+    args.add_all(_toolchain_clang_options(toolchain_flags), format_each = "--clang-option=%s")
     args.add_all(depset(defines), format_each = "--clang-option=-D%s")
     args.add_all(ctx.attr.defines, format_each = "--clang-option=-D%s")
     if ctx.file.license_file:
@@ -212,6 +265,25 @@ output (`<package>/<class>_wrapper.cpp`, `<package>_module_wrapper.cpp`,
     toolchains = use_cc_toolchain(),
 )
 
+def _py_abi3_import_lib_impl(ctx):
+    libs = []
+    for li in ctx.attr.dep[CcInfo].linking_context.linker_inputs.to_list():
+        for lib in li.libraries:
+            if lib.interface_library:
+                libs.append(lib.interface_library)
+    return [DefaultInfo(files = depset(libs))]
+
+py_abi3_import_lib = rule(
+    implementation = _py_abi3_import_lib_impl,
+    doc = "Exposes the Windows python3.lib import library from current_py_cc_headers_abi3.",
+    attrs = {
+        "dep": attr.label(
+            default = Label("@rules_python//python/cc:current_py_cc_headers_abi3"),
+            providers = [CcInfo],
+        ),
+    },
+)
+
 def shiboken_module(
         name,
         package,
@@ -301,13 +373,28 @@ def shiboken_module(
         visibility = ["//visibility:private"],
         **kwargs
     )
+    if shared_lib_name == None:
+        shared_lib_name = select({
+            Label("@platforms//os:windows"): name + ".pyd",
+            "//conditions:default": name + ".abi3.so",
+        })
+    py_abi3_lib = Label("//:py_abi3_import_lib")
+    platform_link_flags = select({
+        Label("@platforms//os:macos"): ["-Wl,-undefined,dynamic_lookup"],
+        Label("@platforms//os:windows"): ["$(execpath %s)" % py_abi3_lib],
+        "//conditions:default": [],
+    })
+    platform_linker_inputs = select({
+        Label("@platforms//os:windows"): [py_abi3_lib],
+        "//conditions:default": [],
+    })
     cc_shared_library(
         name = name,
-        shared_lib_name = shared_lib_name or (name + ".abi3.so"),
+        shared_lib_name = shared_lib_name,
         deps = [":" + name + "_lib"],
         dynamic_deps = [Label("//:libshiboken_shared")] + dynamic_deps,
-        user_link_flags = user_link_flags,
-        additional_linker_inputs = additional_linker_inputs,
+        user_link_flags = platform_link_flags + user_link_flags,
+        additional_linker_inputs = platform_linker_inputs + additional_linker_inputs,
         visibility = visibility,
         **kwargs
     )

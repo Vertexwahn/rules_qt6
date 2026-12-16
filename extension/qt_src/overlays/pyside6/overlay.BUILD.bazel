@@ -6,7 +6,7 @@ load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
 load("@rules_license//rules:license.bzl", "license")
 load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_binary.bzl", "py_binary")
-load(":pyside.bzl", "BUILT_MODULES", "PYSIDE6", "pyside_modules", "pyside_pyi")
+load(":pyside.bzl", "BUILT_MODULES", "GUI_PLUGINS_LINUX", "PYSIDE6", "pyside_modules", "pyside_pyi")
 
 package(
     default_applicable_licenses = [":license"],
@@ -87,14 +87,27 @@ qt_cc_library(
     ],
 )
 
-# libpyside6.abi3.so.6.10, as in upstream wheels.
+# libpyside6.abi3.so.<M>.<m> (Linux), .dylib (macOS), .dll (Windows).
 cc_shared_library(
     name = "libpyside_shared",
+    additional_linker_inputs = select({
+        "@platforms//os:windows": ["@shiboken6//:py_abi3_import_lib"],
+        "//conditions:default": [],
+    }),
     dynamic_deps = [
         "@qtbase//:core_shared",
         "@shiboken6//:libshiboken_shared",
     ],
-    shared_lib_name = "libpyside6.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    shared_lib_name = select({
+        "@platforms//os:macos": "libpyside6.abi3." + QT_VERSION_MAJOR_MINOR + ".dylib",
+        "@platforms//os:windows": "libpyside6.abi3.dll",
+        "//conditions:default": "libpyside6.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    }),
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-undefined,dynamic_lookup"],
+        "@platforms//os:windows": ["$(execpath @shiboken6//:py_abi3_import_lib)"],
+        "//conditions:default": [],
+    }),
     deps = [":libpyside"],
 )
 
@@ -128,17 +141,42 @@ qt_cc_library(
     ],
 )
 
-# libpyside6qml.abi3.so.6.10, as in upstream wheels.
+# libpyside6qml.abi3.so.<M>.<m> (Linux), .dylib (macOS), .dll (Windows).
 cc_shared_library(
     name = "libpysideqml_shared",
+    additional_linker_inputs = select({
+        "@platforms//os:windows": ["@shiboken6//:py_abi3_import_lib"],
+        "//conditions:default": [],
+    }),
     dynamic_deps = [
         ":libpyside_shared",
         "@qtbase//:core_shared",
         "@qtdeclarative//:qml_shared",
         "@shiboken6//:libshiboken_shared",
     ],
-    shared_lib_name = "libpyside6qml.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    shared_lib_name = select({
+        "@platforms//os:macos": "libpyside6qml.abi3." + QT_VERSION_MAJOR_MINOR + ".dylib",
+        "@platforms//os:windows": "libpyside6qml.abi3.dll",
+        "//conditions:default": "libpyside6qml.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    }),
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-undefined,dynamic_lookup"],
+        "@platforms//os:windows": ["$(execpath @shiboken6//:py_abi3_import_lib)"],
+        "//conditions:default": [],
+    }),
     deps = [":libpysideqml"],
+)
+
+# Per-OS Qt platform plugins linked into PySide6.QtGui.
+cc_library(
+    name = "gui_platform_plugins",
+    visibility = ["//visibility:private"],
+    deps = select({
+        "@platforms//os:linux": GUI_PLUGINS_LINUX,
+        "@platforms//os:macos": ["@qtbase//:cocoa"],
+        "@platforms//os:windows": ["@qtbase//:windows"],
+        "//conditions:default": [],
+    }),
 )
 
 # sources/pyside6/plugins/uitools: the static Designer custom-widget

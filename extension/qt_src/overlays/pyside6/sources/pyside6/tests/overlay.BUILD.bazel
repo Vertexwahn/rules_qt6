@@ -8,7 +8,7 @@
 
 load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_test.bzl", "py_test")
-load("//:pyside.bzl", "BUILT_MODULES", "TEST_PYTHONPATH")
+load("//:pyside.bzl", "BUILT_MODULES", "TEST_PYTHONPATH", "TEST_PYTHONPATH_WIN")
 load(":upstream_tests.bzl", "UPSTREAM_TESTS")
 
 package(
@@ -123,15 +123,23 @@ py_library(
     # Files the tests open or import next to themselves (.ini, .qrc,
     # helper modules, ...).
     data = glob([d + "/**"] + EXTRA_DATA.get(d, [])),
-    env = {
-        "BUILD_DIR": ".",
-        "PYTHONPATH": _PYTHONPATH,
-        # init_test_paths(True) adds QT_DIR/lib (for testbinding) to the
-        # library path; it only has to exist.
-        "QT_DIR": ".",
-        # No display: the offscreen platform plugin is linked into QtGui.
-        "QT_QPA_PLATFORM": "offscreen",
-    },
+    env = select({
+        "@platforms//os:windows": {
+            "BUILD_DIR": ".",
+            "PYTHONPATH": TEST_PYTHONPATH_WIN,
+            "QT_DIR": ".",
+            "QT_QPA_PLATFORM": "offscreen",
+        },
+        "//conditions:default": {
+            "BUILD_DIR": ".",
+            "PYTHONPATH": _PYTHONPATH,
+            # init_test_paths(True) adds QT_DIR/lib (for testbinding) to the
+            # library path; it only has to exist.
+            "QT_DIR": ".",
+            # No display: the offscreen platform plugin is linked into QtGui.
+            "QT_QPA_PLATFORM": "offscreen",
+        },
+    }),
     # `python <dir>/<test>.py` puts <dir> first on sys.path; tests import
     # helper modules next to them (signals/samenamesender.py, ...).
     imports = [d],

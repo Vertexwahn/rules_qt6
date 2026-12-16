@@ -193,10 +193,13 @@ GUI_PLUGINS_LINUX = [
 # PYTHONPATH for child interpreters that tests start, relative to a test's
 # working directory (the main repository's runfiles root): the repositories
 # holding the PySide6 and shiboken6 packages.
-TEST_PYTHONPATH = ":".join([
+_TEST_PYTHONPATH_DIRS = [
     "../" + Label("//:PySide6").repo_name,
     "../" + Label("@shiboken6//shiboken6").repo_name,
-])
+]
+
+TEST_PYTHONPATH = ":".join(_TEST_PYTHONPATH_DIRS)
+TEST_PYTHONPATH_WIN = ";".join(_TEST_PYTHONPATH_DIRS)
 
 def transitive_module_deps(name):
     """Returns the PySide modules `name` depends on, transitively."""
@@ -392,7 +395,10 @@ def pyside_module(
         package = "PySide6." + name,
         user_link_flags = gl_link_flags,
         additional_linker_inputs = gl_linker_inputs,
-        shared_lib_name = "PySide6/%s.abi3.so" % name,
+        shared_lib_name = select({
+            Label("@platforms//os:windows"): "PySide6/%s.pyd" % name,
+            "//conditions:default": "PySide6/%s.abi3.so" % name,
+        }),
         copts = ["-DQT_LEAN_HEADERS=1"],
         deps = common_deps,
         dynamic_deps = pyside_shared + qt_shared_libs(qt_deps + [
@@ -432,7 +438,7 @@ def pyside_modules():
             # QPYTEXTOBJECT_MOC.
             glue_hdrs = [PYSIDE6 + "/qpytextobject.h"],
             glue_moc_hdrs = [PYSIDE6 + "/qpytextobject.h"],
-            plugins = GUI_PLUGINS_COMMON + GUI_PLUGINS_LINUX,
+            plugins = GUI_PLUGINS_COMMON + [":gui_platform_plugins"],
         ),
         "QtQml": dict(
             # QtQml_static_sources.
@@ -470,11 +476,7 @@ def pyside_modules():
         ),
         "QtUiTools": dict(plugins = [":uiplugin"]),
         "QtRemoteObjects": dict(link_libs = [":libpysideremoteobjects"]),
-        "QtPositioning": dict(plugins = ["@qtpositioning//:" + p for p in [
-            "qtposition_geoclue2",
-            "qtposition_nmea",
-            "qtposition_positionpoll",
-        ]]),
+        "QtPositioning": dict(plugins = ["@qtpositioning//:position_plugins"]),
         "QtLocation": dict(
             plugins = ["@qtlocation//:" + p for p in [
                 "qtgeoservices_esri",
@@ -510,30 +512,19 @@ def pyside_modules():
             "qtquickscene3dplugin",
         ]]),
         "QtMultimedia": dict(
-            # The FFmpeg backend, as in the wheel on Linux.
-            plugins = ["@qtmultimedia//:qffmpegmediaplugin"],
+            plugins = ["@qtmultimedia//:multimedia_plugins"],
             qml_plugins = ["@qtmultimedia//:quickmultimedia"],
         ),
         "QtSpatialAudio": dict(qml_plugins = ["@qtmultimedia//:quick3dspatialaudio"]),
         "QtTextToSpeech": dict(
-            plugins = ["@qtspeech//:qtexttospeech_speechd"],
+            plugins = ["@qtspeech//:tts_plugins"],
             qml_plugins = ["@qtspeech//:ttsqmlplugin"],
         ),
         "QtSensors": dict(
-            plugins = ["@qtsensors//:" + p for p in [
-                "qtsensors_generic",
-                "qtsensors_dummy",
-                "qtsensors_iio_sensor_proxy",
-            ]],
+            plugins = ["@qtsensors//:sensors_plugins"],
             qml_plugins = ["@qtsensors//:sensorsquickplugin"],
         ),
-        "QtSerialBus": dict(plugins = ["@qtserialbus//:" + p for p in [
-            "qtvirtualcanbus",
-            "qtsocketcanbus",
-            "qtpassthrucanbus",
-            "qtpeakcanbus",
-            "qttinycanbus",
-        ]]),
+        "QtSerialBus": dict(plugins = ["@qtserialbus//:canbus_plugins"]),
         "QtWebChannel": dict(qml_plugins = ["@qtwebchannel//:webchannelquickplugin"]),
         "QtWebSockets": dict(qml_plugins = ["@qtwebsockets//:qmlwebsockets"]),
         "QtSql": dict(
