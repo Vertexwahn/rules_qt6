@@ -135,6 +135,9 @@ _VERSION_PATCHES = {
         "qtdeclarative": ["6.8.3/qsgcurvefillnode_include.patch"],
         "shiboken6": ["6.8.3/deterministic_output.patch"],
     },
+    "6.9.3": {
+        "shiboken6": ["6.8.3/deterministic_output.patch"],
+    },
 }
 
 _compile = tag_class(

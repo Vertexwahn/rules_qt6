@@ -15,6 +15,15 @@ def _collect_cc_contexts(deps):
             contexts.append(dep[CcInfo].compilation_context)
     return contexts
 
+def _moc_out_dir(target_name):
+    # moc.exe on Windows hosts does not opt into long paths, so long target names
+    # combined with the canonical repo prefix (`rules_qt++build+<component>`) can
+    # exceed MAX_PATH (260). Keep short names readable (preserving cache keys) and
+    # hash long ones into a short per-target directory ending in `_out`.
+    if len(target_name) > 24:
+        return "_qm%d_out" % (hash(target_name) & 0x7fffffff)
+    return target_name + "_out"
+
 def moc_out_copts(moc_target):
     """Returns copts that add a moc_gen target's output dir as a *local* include path.
 
@@ -37,7 +46,7 @@ def moc_out_copts(moc_target):
         parts.append("external/" + repo)
     if pkg:
         parts.append(pkg)
-    parts.append(moc_target + "_out")
+    parts.append(_moc_out_dir(moc_target))
     return ["-I" + "/".join(parts)]
 
 QtMetaTypesInfo = provider(
@@ -99,11 +108,13 @@ def _moc_gen_impl(ctx):
 
     target_src_paths = " ".join(['"{}"'.format(f.path) for f in ctx.files.target_srcs])
 
+    out_dir = _moc_out_dir(ctx.label.name)
+
     for hdr in ctx.files.hdrs:
         stem = hdr.basename[:-len(hdr.extension) - 1] if hdr.extension else hdr.basename
         out_name = "moc_" + stem + ".cpp"
-        out_file = ctx.actions.declare_file(ctx.label.name + "_out/" + out_name)
-        json_file = ctx.actions.declare_file(ctx.label.name + "_out/" + out_name + ".json")
+        out_file = ctx.actions.declare_file(out_dir + "/" + out_name)
+        json_file = ctx.actions.declare_file(out_dir + "/" + out_name + ".json")
         out_files.append(out_file)
         json_files.append(json_file)
 
@@ -114,7 +125,7 @@ def _moc_gen_impl(ctx):
         # Bazel spills `cmd` to a `.run_shell_N.sh` file and invokes
         # `bash -c <script>.sh @<params>` without `"$@"`, causing bash to drop
         # `@<params>` into `$0` and leave `$@` empty Inside the script.
-        rsp_file = ctx.actions.declare_file(ctx.label.name + "_out/" + out_name + ".rsp")
+        rsp_file = ctx.actions.declare_file(out_dir + "/" + out_name + ".rsp")
         rsp = ctx.actions.args()
         rsp.set_param_file_format("multiline")
         rsp.add("--no-warnings")
@@ -190,12 +201,12 @@ mv "{out}.tmp" "{out}"
     for src in ctx.files.srcs:
         stem = src.basename[:-len(src.extension) - 1] if src.extension else src.basename
         out_name = stem + ".moc"
-        out_file = ctx.actions.declare_file(ctx.label.name + "_out/" + out_name)
-        json_file = ctx.actions.declare_file(ctx.label.name + "_out/" + out_name + ".json")
+        out_file = ctx.actions.declare_file(out_dir + "/" + out_name)
+        json_file = ctx.actions.declare_file(out_dir + "/" + out_name + ".json")
         out_files.append(out_file)
         json_files.append(json_file)
 
-        rsp_file = ctx.actions.declare_file(ctx.label.name + "_out/" + out_name + ".rsp")
+        rsp_file = ctx.actions.declare_file(out_dir + "/" + out_name + ".rsp")
         rsp = ctx.actions.args()
         rsp.set_param_file_format("multiline")
         rsp.add("--no-warnings")
@@ -270,7 +281,7 @@ mv "{out}.tmp" "{out}"
     hdr_moc_files = out_files[:len(ctx.files.hdrs)]
     compile_srcs = out_files
     if ctx.attr.unity and hdr_moc_files:
-        unity_file = ctx.actions.declare_file(ctx.label.name + "_out/" + ctx.label.name + "_mocs_compilation.cpp")
+        unity_file = ctx.actions.declare_file(out_dir + "/mocs_compilation.cpp")
         hdr_moc_paths = " ".join(['"{}"'.format(f.path) for f in hdr_moc_files])
         unity_cmd = """set -e
 : > "{out}"
@@ -1185,7 +1196,10 @@ public:
 """
 
 def _qt_qml_plugin_gen_impl(ctx):
-    stem = ctx.attr.plugin_name + "_" + ctx.attr.class_name
+    if ctx.attr.plugin_name.lower() == ctx.attr.class_name.lower():
+        stem = ctx.attr.plugin_name
+    else:
+        stem = ctx.attr.plugin_name + "_" + ctx.attr.class_name
     out = ctx.actions.declare_file(stem + ".cpp")
     escaped_uri = (
         ctx.attr.uri
@@ -1622,7 +1636,7 @@ def _qt_dbus_interface_impl(ctx):
             if skip_next:
                 skip_next = False
                 continue
-            if QT_VERSION_TUPLE < (6, 9, 0) and f == "--namespace":
+            if QT_VERSION_TUPLE < (6, 10, 0) and f == "--namespace":
                 skip_next = True
                 continue
             flags.append(f)

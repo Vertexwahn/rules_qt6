@@ -107,6 +107,7 @@ Supported Qt versions:
 | 6.12.1     | Yes (default)           | Yes                        | Newest LTS release                             |
 | 6.11.2     | No                      | Yes                        | Feature release                                |
 | 6.10.2     | No                      | Yes                        | Ubuntu 26.04 / Fedora 44 system Qt (base)      |
+| 6.9.3      | No                      | Yes                        | Feature release (xcb-only on Linux)            |
 | 6.8.3      | Yes                     | Yes                        | Previous LTS release (xcb-only on Linux)       |
 
 Supported platforms:
