@@ -226,6 +226,10 @@ def qt_shared_libs(deps):
 
 def _dep_key(dep):
     if type(dep) == type(""):
+        if dep.startswith("@qt//") and ":" in dep[5:]:
+            comp, target = dep[5:].split(":", 1)
+            if comp and "/" not in comp:
+                return "@" + comp + "//:" + target
         if dep.startswith("@") or dep.startswith(":"):
             return dep
     lbl = native.package_relative_label(dep)
@@ -233,6 +237,8 @@ def _dep_key(dep):
         # Canonical repository names: `qtbase+` (a module) or `rules_qt++build+qtbase`
         # (a repository of the rules_qt `build` extension) -> `qtbase`
         repo = lbl.repo_name.rstrip("+").rsplit("+", 1)[-1]
+        if repo == "qt" and lbl.package and "/" not in lbl.package:
+            return "@" + lbl.package + "//:" + lbl.name
         pkg = ("/" + lbl.package) if lbl.package else ""
         return "@" + repo + "//" + pkg.lstrip("/") + ":" + lbl.name
     if not lbl.package:
@@ -249,21 +255,19 @@ def _has_dep(deps, target_str):
 # per-module default plugin sets (`qt_import_plugins` / `QT_DEFAULT_PLUGINS`):
 # a binary that depends on the library automatically links the backends it
 # needs at runtime. Opt out per binary with `autolink_plugins = False`.
-# Note: non-qtbase plugin labels are kept as strings so they are resolved in the
-# caller's repository context (which already has a bazel_dep on that module).
 _QT_IMPLIED_PLUGINS = {
     "@qtbase//:network": [Label("@qtbase//:tls_plugins")],
     "@qtbase//:sql": [Label("@qtbase//:sqldriver_plugins")],
     # `import QtQml` (implied by every QML document): its QML plugin
     "@qtdeclarative//:qml": [Label("@qtdeclarative//:qmlplugin")],
-    "@qtsvg//:svg": ["@qtsvg//:qsvg", "@qtsvg//:qsvgicon"],
-    "@qtmultimedia//:multimedia": ["@qtmultimedia//:multimedia_plugins"],
-    "@qtspeech//:tts": ["@qtspeech//:tts_plugins"],
-    "@qtpositioning//:positioning": ["@qtpositioning//:position_plugins"],
-    "@qtsensors//:sensors": ["@qtsensors//:sensors_plugins"],
-    "@qtserialbus//:serialbus": ["@qtserialbus//:canbus_plugins"],
-    "@qtlocation//:location": ["@qtlocation//:geoservices_plugins"],
-    "@qtwebview//:webview": ["@qtwebview//:webview_plugins"],
+    "@qtsvg//:svg": [Label("@qtsvg//:qsvg"), Label("@qtsvg//:qsvgicon")],
+    "@qtmultimedia//:multimedia": [Label("@qtmultimedia//:multimedia_plugins")],
+    "@qtspeech//:tts": [Label("@qtspeech//:tts_plugins")],
+    "@qtpositioning//:positioning": [Label("@qtpositioning//:position_plugins")],
+    "@qtsensors//:sensors": [Label("@qtsensors//:sensors_plugins")],
+    "@qtserialbus//:serialbus": [Label("@qtserialbus//:canbus_plugins")],
+    "@qtlocation//:location": [Label("@qtlocation//:geoservices_plugins")],
+    "@qtwebview//:webview": [Label("@qtwebview//:webview_plugins")],
 }
 
 def _add_implied_plugins(lib_deps):

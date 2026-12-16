@@ -85,11 +85,31 @@ def _build_impl(mctx):
         # @rules_qt//:qt. Every component repo of `version` is still declared below so
         # @pyside6//* targets resolve on demand.
         components = _closure([c for c in requested if c not in ("pyside6", "shiboken6")])
+        hub_components = _closure(requested)
+        version_deltas = DELTAS.get(version, {})
+        hub_deltas = {
+            c: {
+                "drop": version_deltas.get(c, {}).get("drop", []),
+                "append": version_deltas.get(c, {}).get("append", []),
+            }
+            for c in hub_components
+            if c in version_deltas
+        }
+        hub_delta_files = [
+            Label("//extension/qt_src/deltas:{}/{}/{}".format(version, c, snippet))
+            for c in hub_components
+            for snippet in version_deltas.get(c, {}).get("append", [])
+        ]
 
-        # Helper rules shared by all components (load("@qt//:qt.bzl", ...))
+        # Hub repository: helper rules (`@qt//:qt.bzl`) plus `@qt//<component>` alias
+        # subpackages for every requested component (so consumers only `use_repo(qt, "qt")`).
         qt_src_repository(
             name = "qt",
-            deltas = json.encode(DELTAS.get(version, {}).get("qt", {})),
+            deltas = json.encode(version_deltas.get("qt", {})),
+            hub_components = hub_components,
+            hub_delta_files = hub_delta_files,
+            hub_deltas = json.encode(hub_deltas),
+            hub_overlays = [_overlay("overlays/" + c) for c in hub_components],
             overlay = _overlay("defs"),
             version = version,
         )

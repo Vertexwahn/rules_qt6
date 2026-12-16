@@ -193,8 +193,8 @@ qt.compile(
         # Optional: "pyside6", "shiboken6", "qtmultimedia", ...
     ],
 )
-# Optional: expose component repos directly (e.g. for PySide6)
-use_repo(qt, "pyside6", "shiboken6")
+# Optional: expose the @qt hub repo (provides @qt//<component>:<target>, e.g. @qt//pyside6:PySide6)
+use_repo(qt, "qt")
 ```
 
 Once a module calls `qt.compile`, all `@rules_qt//:qt_*` libraries, rules (`qt_cc_binary`, `qt_cc_library`, `qt_qml_module`, `qt_repc`, etc.), and the Qt toolchain switch automatically to the source build. Transitive component dependencies are resolved automatically.

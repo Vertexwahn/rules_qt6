@@ -23,7 +23,7 @@ licenses_used(
     name = "shiboken_generator",
     out = "shiboken_generator.json",
     testonly = True,
-    deps = ["@shiboken6//:shiboken6_generator"],
+    deps = ["@qt//shiboken6:shiboken6_generator"],
 )
 
 # A PySide6 module: commercial, LGPL-3.0-only, GPL-2.0-only or GPL-3.0-only
@@ -31,7 +31,7 @@ licenses_used(
     name = "pyside_qtcore",
     out = "pyside_qtcore.json",
     testonly = True,
-    deps = ["@pyside6//:QtCore"],
+    deps = ["@qt//pyside6:QtCore"],
 )
 
 py_test(

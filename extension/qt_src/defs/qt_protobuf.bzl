@@ -161,9 +161,9 @@ def qt_protobuf_gen(
       **kwargs: Additional rule attributes.
     """
     if protoc_tool == None:
-        protoc_tool = "@qtgrpc//:protoc"
+        protoc_tool = Label("@qtgrpc//:protoc")
     if plugin_tool == None:
-        plugin_tool = "@qtgrpc//:qtprotobufgen"
+        plugin_tool = Label("@qtgrpc//:qtprotobufgen")
     _qt_protobuf_gen_rule(
         name = name,
         protos = protos,
@@ -344,9 +344,9 @@ def qt_grpc_gen(
       **kwargs: Additional rule attributes.
     """
     if protoc_tool == None:
-        protoc_tool = "@qtgrpc//:protoc"
+        protoc_tool = Label("@qtgrpc//:protoc")
     if plugin_tool == None:
-        plugin_tool = "@qtgrpc//:qtgrpcgen"
+        plugin_tool = Label("@qtgrpc//:qtgrpcgen")
     _qt_grpc_gen_rule(
         name = name,
         protos = protos,

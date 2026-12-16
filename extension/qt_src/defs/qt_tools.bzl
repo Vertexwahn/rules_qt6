@@ -1004,7 +1004,7 @@ _qt_qml_type_registration_rule = rule(
 
 def qt_qml_type_registration(qmltyperegistrar_tool = None, **kwargs):
     if qmltyperegistrar_tool == None:
-        qmltyperegistrar_tool = "@qtdeclarative//:qmltyperegistrar"
+        qmltyperegistrar_tool = Label("@qtdeclarative//:qmltyperegistrar")
     _qt_qml_type_registration_rule(qmltyperegistrar_tool = qmltyperegistrar_tool, **kwargs)
 
 def _qt_write_file_impl(ctx):
@@ -1457,7 +1457,7 @@ def qt_qsb(qsb_tool = None, rcc_tool = None, **kwargs):
       **kwargs: Additional arguments forwarded to _qt_qsb_rule.
     """
     if qsb_tool == None:
-        qsb_tool = "@qtshadertools//:qsb"
+        qsb_tool = Label("@qtshadertools//:qsb")
     if rcc_tool == None:
         rcc_tool = Label("@qtbase//:rcc")
     _qt_qsb_rule(qsb_tool = qsb_tool, rcc_tool = rcc_tool, **kwargs)
@@ -1606,7 +1606,7 @@ def qt_qml_cachegen(qmlcachegen_tool = None, rcc_tool = None, **kwargs):
       **kwargs: Additional arguments forwarded to _qt_qml_cachegen_rule.
     """
     if qmlcachegen_tool == None:
-        qmlcachegen_tool = "@qtdeclarative//:qmlcachegen"
+        qmlcachegen_tool = Label("@qtdeclarative//:qmlcachegen")
     if rcc_tool == None:
         rcc_tool = Label("@qtbase//:rcc")
     _qt_qml_cachegen_rule(qmlcachegen_tool = qmlcachegen_tool, rcc_tool = rcc_tool, **kwargs)
@@ -1766,7 +1766,7 @@ def qt_rep(repc_tool = None, **kwargs):
       **kwargs: Additional arguments forwarded to _qt_rep_rule.
     """
     if repc_tool == None:
-        repc_tool = "@qtremoteobjects//:repc"
+        repc_tool = Label("@qtremoteobjects//:repc")
     _qt_rep_rule(repc_tool = repc_tool, **kwargs)
 
 def _qt_scxml_impl(ctx):
@@ -1833,7 +1833,7 @@ def qt_scxml(qscxmlc_tool = None, **kwargs):
       **kwargs: Additional arguments forwarded to _qt_scxml_rule.
     """
     if qscxmlc_tool == None:
-        qscxmlc_tool = "@qtscxml//:qscxmlc"
+        qscxmlc_tool = Label("@qtscxml//:qscxmlc")
     _qt_scxml_rule(qscxmlc_tool = qscxmlc_tool, **kwargs)
 
 def _qt_translation_impl(ctx):
@@ -1880,7 +1880,7 @@ def qt_translation(lrelease_tool = None, srcs = None, ts_files = None, **kwargs)
       **kwargs: Additional arguments forwarded to _qt_translation_rule.
     """
     if lrelease_tool == None:
-        lrelease_tool = "@qttools//:lrelease"
+        lrelease_tool = Label("@qttools//:lrelease")
     _qt_translation_rule(
         lrelease_tool = lrelease_tool,
         srcs = srcs if srcs != None else ts_files,

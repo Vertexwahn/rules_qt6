@@ -35,7 +35,7 @@ qt.compile(
     ],
     version = "6.12.1",
 )
-use_repo(qt, "pyside6", "shiboken6")
+use_repo(qt, "qt")
 
 # Hermetic LLVM toolchain
 
