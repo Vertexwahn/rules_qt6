@@ -100,12 +100,14 @@ When using these rules, a prebuilt version of Qt is fetched from [download.qt.io
 only for the platforms that a build needs.
 Previously a prebuilt version of Qt was fetched from [vertexwahn.de](https://vertexwahn.de/) (this approach was taken for example in release 0.0.4 of these rules).
 
-Supported Qt versions (only LTS releases):
+Supported Qt versions:
 
-| Qt version | Notes                                   |
-| ---------- | --------------------------------------- |
-| 6.12.1     | Default (newest LTS release)            |
-| 6.8.3      | Previous LTS release                    |
+| Qt version | Prebuilt (`qt.install`) | From source (`qt.compile`) | Notes                                          |
+| ---------- | ----------------------- | -------------------------- | ---------------------------------------------- |
+| 6.12.1     | Yes (default)           | Yes                        | Newest LTS release                             |
+| 6.11.2     | No                      | Yes                        | Feature release                                |
+| 6.10.2     | No                      | Yes                        | Ubuntu 26.04 / Fedora 44 system Qt (base)      |
+| 6.8.3      | Yes                     | Yes                        | Previous LTS release (xcb-only on Linux)       |
 
 Supported platforms:
 
@@ -174,9 +176,34 @@ with the Qt DLLs that Qt plugins need at runtime (an empty one is added otherwis
 moc is now taken from the Qt toolchain like rcc and uic - own toolchains (`qt_toolchain`) have to provide it as well.
 The `*_cmd` attributes of `qt_toolchain` are deprecated - use `moc`, `rcc`, and `uic`.
 
+### Building Qt from source (`qt.compile`)
+
+Instead of fetching prebuilt binaries with `qt.install`, you can build Qt (and optionally Shiboken6 / PySide6) hermetically from source using the `build` extension:
+
+```starlark
+bazel_dep(name = "rules_qt", version = "0.0.8")
+
+qt = use_extension("@rules_qt//extension:qt.bzl", "build")
+qt.compile(
+    version = "6.12.1",
+    components = [
+        "qtbase",
+        "qtdeclarative",
+        # Optional: "pyside6", "shiboken6", "qtmultimedia", ...
+    ],
+)
+# Optional: expose component repos directly (e.g. for PySide6)
+use_repo(qt, "pyside6", "shiboken6")
+```
+
+Once a module calls `qt.compile`, all `@rules_qt//:qt_*` libraries, rules (`qt_cc_binary`, `qt_cc_library`, `qt_qml_module`, `qt_repc`, etc.), and the Qt toolchain switch automatically to the source build. Transitive component dependencies are resolved automatically.
+
+- **Toolchain:** Building from source requires Bazel 9+ and a hermetic LLVM toolchain in the root module (see [`tests_source/MODULE.bazel`](tests_source/MODULE.bazel) and [`tests_source/.bazelrc`](tests_source/.bazelrc) for a working setup). No Linux system `apt` packages are needed.
+- **Licensing:** Every component carries `rules_license` metadata matching its upstream `LICENSES/` files. Note that some Qt components are **GPL-3.0-only** (no LGPL option): `qtcharts`, `qtcoap`, `qtdatavis3d`, `qtgraphs`, `qtgrpc`, `qthttpserver`, `qtlottie`, `qtmqtt`, `qtnetworkauth`, and `qtquicktimeline` (and `qtquick3d`, `qtquick3dphysics`, `qtvirtualkeyboard` are GPL-3.0 for most of their code). Requesting those components pulls GPL-3.0-only code into your build.
+
 ### Adding a new Qt version
 
-The download paths and SHA-256 hashes of the prebuilt Qt archives are generated:
+For **prebuilt Qt** (`qt.install`), generate the download paths and SHA-256 hashes:
 
 ```shell
 python3 extension/versions/generate.py 6.12.1
@@ -184,6 +211,15 @@ python3 extension/versions/generate.py 6.12.1
 
 Afterwards, add the new version to [`extension/qt_versions.bzl`](extension/qt_versions.bzl)
 and to the CI matrix ([`.github/workflows/bazel_build.yml`](.github/workflows/bazel_build.yml)).
+
+For **from-source Qt** (`qt.compile`), generate the source archive manifest and check for file drift against the base overlay:
+
+```shell
+python3 extension/qt_src/generate_sources.py 6.11.2
+python3 extension/qt_src/check_drift.py 6.11.2 --suggest
+```
+
+Register the version and its deltas (`extension/qt_src/deltas/<version>.bzl`) in [`extension/qt_src/versions.bzl`](extension/qt_src/versions.bzl) and add it to the `test_source` CI matrix. See [`AGENTS.md`](AGENTS.md) for the full checklist.
 
 ## Contributions are welcomed
 

@@ -1,0 +1,41 @@
+# Qt 6.8.3 still uses per-module qtscxml-config.h and qtstatemachine-config.h
+# (consolidated into QtScxmlGlobal in Qt 6.10).
+qt_config_header(
+    name = "scxml_config_683",
+    out = "qtscxml-config.h",
+    content = """#pragma once
+#define QT_FEATURE_scxml 1
+#define QT_FEATURE_scxml_qml 1
+#define QT_FEATURE_scxml_ecmascriptdatamodel 1
+""",
+)
+
+qt_config_header(
+    name = "scxml_private_config_683",
+    out = "qtscxml-config_p.h",
+    content = """#pragma once
+#define QT_FEATURE_scxml 1
+#define QT_FEATURE_scxml_qml 1
+#define QT_FEATURE_scxml_ecmascriptdatamodel 1
+""",
+)
+
+qt_config_header(
+    name = "statemachine_config_683",
+    out = "qtstatemachine-config.h",
+    content = """#pragma once
+#define QT_FEATURE_statemachine 1
+#define QT_FEATURE_statemachine_qml 1
+#define QT_FEATURE_qeventtransition 1
+""",
+)
+
+qt_config_header(
+    name = "statemachine_private_config_683",
+    out = "qtstatemachine-config_p.h",
+    content = """#pragma once
+#define QT_FEATURE_statemachine 1
+#define QT_FEATURE_statemachine_qml 1
+#define QT_FEATURE_qeventtransition 1
+""",
+)

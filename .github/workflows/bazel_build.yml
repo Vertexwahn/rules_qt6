@@ -103,11 +103,65 @@ jobs:
       - name: Print Qt version
         run: bazel run //version_test:version_test
 
+  test_source:
+    name: Source - ${{ matrix.os }} - Qt ${{ matrix.qt }} - Bazel ${{ matrix.bazel }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Newest supported Qt LTS release across all supported host OSes
+          - { os: Ubuntu 24.04 x86_64, runner: ubuntu-24.04, qt: "6.12.1", bazel: "9.x" }
+          - { os: Ubuntu 24.04 aarch64, runner: ubuntu-24.04-arm, qt: "6.12.1", bazel: "9.x" }
+          - { os: macOS 26 arm64, runner: macos-26, qt: "6.12.1", bazel: "9.x" }
+          - { os: Windows Server 2025, runner: windows-2025, qt: "6.12.1", bazel: "9.x" }
+          # Additional supported source versions
+          - { os: Ubuntu 24.04 x86_64, runner: ubuntu-24.04, qt: "6.11.2", bazel: "9.x" }
+          - { os: Ubuntu 24.04 x86_64, runner: ubuntu-24.04, qt: "6.10.2", bazel: "9.x" }
+          - { os: Ubuntu 24.04 x86_64, runner: ubuntu-24.04, qt: "6.8.3", bazel: "9.x" }
+    defaults:
+      run:
+        shell: bash
+        working-directory: tests_source
+
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel }}
+      MSYS_NO_PATHCONV: "1"
+      MSYS2_ARG_CONV_EXCL: "*"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: source-${{ matrix.runner }}-${{ matrix.qt }}
+          repository-cache: true
+
+      - name: Select Qt ${{ matrix.qt }}
+        run: |
+          perl -0777 -pi -e 's/(qt\.compile\([^)]*version = )"[^"]*"/$1"${{ matrix.qt }}"/s' MODULE.bazel
+          grep -A 10 'qt.compile' MODULE.bazel
+
+      - name: Print info
+        run: |
+          uname -a
+          bazel version
+
+      - name: Test
+        run: bazel test @rules_qt_tests//... //licenses:all
+
+      - name: Print Qt version
+        run: bazel run @rules_qt_tests//version_test:version_test
+
   # Stable check name for branch protection
   all_tests_passed:
     name: All tests passed
     if: always()
-    needs: test
+    needs: [test, test_source]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.test.result }}" = "success"
+      - run: |
+          test "${{ needs.test.result }}" = "success"
+          test "${{ needs.test_source.result }}" = "success"

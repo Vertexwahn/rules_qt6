@@ -1,0 +1,10 @@
+# Qt 6.8.3 QtQml includes <private/qml_compile_hash_p.h> (removed in Qt 6.9+).
+genrule(
+    name = "gen_qml_compile_hash_p_h",
+    outs = ["generated_cfg/QtQml/private/qml_compile_hash_p.h"],
+    cmd = """cat << 'EOF' > $@
+#define QML_COMPILE_HASH "0000000000000000000000000000000000000000"
+#define QML_COMPILE_HASH_LENGTH 40
+EOF
+""",
+)

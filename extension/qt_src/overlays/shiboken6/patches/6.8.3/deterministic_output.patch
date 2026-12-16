@@ -1,0 +1,28 @@
+Make the generated opaque container registration order independent of heap addresses.
+
+OpaqueContainerTypeHash is a QHash keyed by AbstractMetaType, whose qHash()
+hashes the type entry pointer, so the registration order varied between runs
+(which breaks Bazel's remote and disk caches). Sort registrations by name.
+
+--- a/sources/shiboken6/generator/shiboken/cppgenerator.cpp
++++ b/sources/shiboken6/generator/shiboken/cppgenerator.cpp
+@@ -6660,8 +6660,18 @@
+                   << "Q_ASSERT(" << qVariantConverterVar << " != nullptr);\n";
+             }
+         }
++        // OpaqueContainerTypeHash is keyed by type entry pointer, so its iteration
++        // order depends on heap addresses. Sort by name for reproducible output.
++        QList<const OpaqueContainerData *> ordered;
++        ordered.reserve(opaqueContainers.size());
+         for (const auto &d : opaqueContainers)
+-            s << d.registrationCode;
++            ordered.append(&d);
++        std::sort(ordered.begin(), ordered.end(),
++                  [](const OpaqueContainerData *lhs, const OpaqueContainerData *rhs) {
++                      return lhs->name < rhs->name;
++                  });
++        for (const auto *d : ordered)
++            s << d->registrationCode;
+         s << '\n';
+     }
+ 

@@ -5373,6 +5373,7 @@ cc_binary(
         "QT_NO_EXCEPTIONS",
         "QT_NO_FOREACH",
         "QT_NO_VERSION_TAGGING",
+        "QT_USE_QSTRINGBUILDER",
     ],
     deps = [
         ":core",

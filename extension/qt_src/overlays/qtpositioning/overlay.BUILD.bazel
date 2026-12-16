@@ -63,7 +63,7 @@ cc_library(
         "src/3rdparty/poly2tri/sweep/sweep_context.h",
     ],
     applicable_licenses = [":license_poly2tri"],
-    copts = ["-w"],
+    copts = ["-w", "-Dp2t=qt_positioning_p2t"],
     includes = ["src/3rdparty/poly2tri"],
 )
 
@@ -81,7 +81,7 @@ cc_library(
     srcs = ["src/3rdparty/clip2tri/clip2tri.cpp"],
     hdrs = ["src/3rdparty/clip2tri/clip2tri.h"],
     applicable_licenses = [":license_clip2tri"],
-    copts = ["-w"],
+    copts = ["-w", "-Dp2t=qt_positioning_p2t"],
     includes = ["src/3rdparty/clip2tri"],
     deps = [
         ":clipper",

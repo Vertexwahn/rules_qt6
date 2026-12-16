@@ -1615,7 +1615,18 @@ def _qt_dbus_interface_impl(ctx):
         out_cpp = ctx.actions.declare_file(ctx.label.name + "_dbus/" + base + ".cpp")
         out_dir = out_h.dirname
 
-        flags_str = " ".join(['"{}"'.format(f) for f in ctx.attr.flags])
+        # --namespace was added to qdbusxml2cpp in Qt 6.9.
+        flags = []
+        skip_next = False
+        for f in ctx.attr.flags:
+            if skip_next:
+                skip_next = False
+                continue
+            if QT_VERSION_TUPLE < (6, 9, 0) and f == "--namespace":
+                skip_next = True
+                continue
+            flags.append(f)
+        flags_str = " ".join(['"{}"'.format(f) for f in flags])
         cmd = """set -e
 EXECROOT="$PWD"
 TOOL="$EXECROOT/{tool}"

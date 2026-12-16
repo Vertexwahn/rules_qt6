@@ -2406,10 +2406,10 @@ cc_library(
 
 cc_library(
     name = "litehtml",
-    srcs = glob([
-        "src/assistant/qlitehtml/src/3rdparty/litehtml/src/*.cpp",
-        "src/assistant/qlitehtml/src/3rdparty/litehtml/src/*.h",
-    ]),
+    srcs = glob(["src/assistant/qlitehtml/src/3rdparty/litehtml/src/*.cpp"]) + glob(
+        ["src/assistant/qlitehtml/src/3rdparty/litehtml/src/*.h"],
+        allow_empty = True,
+    ),
     hdrs = glob(["src/assistant/qlitehtml/src/3rdparty/litehtml/include/**/*.h"]),
     applicable_licenses = [":license_litehtml"],
     copts = [

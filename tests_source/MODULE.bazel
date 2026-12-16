@@ -33,7 +33,7 @@ qt.compile(
         "pyside6",
         "qttools",
     ],
-    version = "6.10.2",
+    version = "6.12.1",
 )
 use_repo(qt, "pyside6", "shiboken6")
 

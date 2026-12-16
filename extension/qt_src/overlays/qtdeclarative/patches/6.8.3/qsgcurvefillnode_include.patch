@@ -1,0 +1,10 @@
+--- a/src/quick/scenegraph/qsgcurvefillnode_p.h
++++ b/src/quick/scenegraph/qsgcurvefillnode_p.h
+@@ -10,6 +10,7 @@
+ #include <QtQuick/private/qsggradientcache_p.h>
+ #include <QtQuick/private/qsgtransform_p.h>
+ #include <QtQuick/qsgnode.h>
++#include <QtQuick/qsgmaterial.h>
+ #include <QtQuick/qsgtextureprovider.h>
+ 
+ #include "qsgcurveabstractnode_p.h"

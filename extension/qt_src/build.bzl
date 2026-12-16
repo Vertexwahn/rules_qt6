@@ -80,7 +80,11 @@ def _build_impl(mctx):
 
     components = []
     if version != None:
-        components = _closure(requested)
+        # Exclude pyside6/shiboken6 from the C++ umbrella closure so enabling PySide6
+        # does not pull GPL-3.0-only C++ libraries (qtcharts, qtdatavis3d, etc.) into
+        # @rules_qt//:qt. Every component repo of `version` is still declared below so
+        # @pyside6//* targets resolve on demand.
+        components = _closure([c for c in requested if c not in ("pyside6", "shiboken6")])
 
         # Helper rules shared by all components (load("@qt//:qt.bzl", ...))
         qt_src_repository(
@@ -104,7 +108,7 @@ def _build_impl(mctx):
                 overlay = _overlay("overlays/" + name),
                 patches = [
                     Label("//extension/qt_src:overlays/{}/patches/{}".format(name, patch))
-                    for patch in _PATCHES.get(name, [])
+                    for patch in _VERSION_PATCHES.get(version, {}).get(name, _PATCHES.get(name, []))
                 ],
                 strip_prefix = source.strip_prefix,
                 urls = source.urls,
@@ -123,6 +127,14 @@ def _build_impl(mctx):
 _PATCHES = {
     "qtopcua": ["provider_plugin_ownership.patch"],
     "shiboken6": ["deterministic_output.patch"],
+}
+
+# Version -> component -> patches overriding _PATCHES for that version
+_VERSION_PATCHES = {
+    "6.8.3": {
+        "qtdeclarative": ["6.8.3/qsgcurvefillnode_include.patch"],
+        "shiboken6": ["6.8.3/deterministic_output.patch"],
+    },
 }
 
 _compile = tag_class(
