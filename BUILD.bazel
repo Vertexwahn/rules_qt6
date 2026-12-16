@@ -1,5 +1,6 @@
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//extension/qt:qt_libraries.bzl", "QT_LIBRARIES")
+load("//extension/qt_src:macros.bzl", "QT_FROM_SOURCE")
 
 config_setting(
     name = "linux_aarch64",
@@ -39,10 +40,11 @@ config_setting(
 
 # Aliases, not wrappers, so that the headers belong to the libraries that code depends on (for layering checks).
 # The libraries in the Qt repositories depend on each other.
+# Once a module calls `qt.compile`, they are the libraries built from source.
 [
     alias(
         name = "qt_%s" % name,
-        actual = select({
+        actual = "@qt_src_config//:qt_%s" % name if QT_FROM_SOURCE else select({
             ":linux_aarch64": "@qt_linux_aarch64//:qt_%s_linux" % name,
             ":linux_x86_64": "@qt_linux_x86_64//:qt_%s_linux" % name,
             ":osx_arm64": "@qt_mac_aarch64//:qt_%s_mac" % name,
@@ -57,7 +59,7 @@ config_setting(
 cc_library(
     name = "qt_hdrs",
     visibility = ["//visibility:public"],
-    deps = select({
+    deps = [] if QT_FROM_SOURCE else select({
         ":linux_aarch64": ["@qt_linux_aarch64//:qt_hdrs"],
         ":linux_x86_64": ["@qt_linux_x86_64//:qt_hdrs"],
         ":osx_arm64": ["@qt_mac_aarch64//:qt_hdrs"],
@@ -71,5 +73,5 @@ all_qt_libs = [":qt_%s" % name for name, _, _, _ in QT_LIBRARIES]
 cc_library(
     name = "qt",
     visibility = ["//visibility:public"],
-    deps = all_qt_libs + [":qt_hdrs"],
+    deps = ["@qt_src_config//:qt"] if QT_FROM_SOURCE else all_qt_libs + [":qt_hdrs"],
 )

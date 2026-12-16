@@ -1,0 +1,59 @@
+# The `shiboken6` Python package: `shiboken6/__init__.py`, `_config.py` and
+# the `Shiboken` extension module (sources/shiboken6/shibokenmodule).
+
+load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
+load("@rules_python//python:py_library.bzl", "py_library")
+load("//:shiboken.bzl", "shiboken_module")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+_MODULE = "//:sources/shiboken6/shibokenmodule"
+
+# Substitutions for upstream's configure_file() of __init__.py.in and
+# _config.py.in. Build dates and commit hashes are left out so the package is
+# reproducible.
+_SUBSTITUTIONS = [
+    "s/@FINAL_PACKAGE_VERSION@/" + QT_VERSION + "/",
+    "s/@shiboken_MAJOR_VERSION@/6/",
+    "s/@shiboken_MINOR_VERSION@/10/",
+    "s/@shiboken_MICRO_VERSION@/2/",
+    "s/@shiboken_PRE_RELEASE_VERSION_TYPE@//",
+    "s/@shiboken_PRE_RELEASE_VERSION@//",
+    "s/@MINIMUM_PYTHON_VERSION@/None/",
+    "s/@MAXIMUM_PYTHON_VERSION@/None/",
+    "s/@shiboken6_library_so_version@/" + QT_VERSION_MAJOR_MINOR + "/",
+    "/^@[A-Z_]*@$$/d",
+]
+
+[genrule(
+    name = out.replace(".", "_"),
+    srcs = [_MODULE + "/" + src],
+    outs = [out],
+    cmd = "sed " + " ".join(["-e '%s'" % s for s in _SUBSTITUTIONS]) + " $< > $@",
+    visibility = ["//visibility:private"],
+) for src, out in [
+    ("__init__.py.in", "__init__.py"),
+    ("_config.py.in", "_config.py"),
+]]
+
+shiboken_module(
+    name = "Shiboken",
+    package = "Shiboken",
+    flags = ["--avoid-protected-hack"],
+    global_header = _MODULE + "/nothing.h",
+    typesystem = _MODULE + "/typesystem_shiboken.xml",
+    typesystem_deps = [_MODULE + "/shibokenmodule.cpp"],
+)
+
+py_library(
+    name = "shiboken6",
+    srcs = [
+        ":__init__.py",
+        ":_config.py",
+    ],
+    data = [":Shiboken"],
+    imports = [".."],
+)

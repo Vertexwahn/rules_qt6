@@ -5,6 +5,7 @@ load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
+load("//extension/qt_src:macros.bzl", "QT_FROM_SOURCE", "qt_src_cc_binary", "qt_src_cc_test")
 
 _TOOLCHAIN_TYPE = "@rules_qt//tools:toolchain_type"
 
@@ -427,6 +428,9 @@ def qt_cc_binary(name, srcs, deps = None, copts = [], data = [], env = {}, **kwa
       env: environment value
       **kwargs: Any additional arguments are passed to the cc_library rule.
     """
+    if QT_FROM_SOURCE:
+        qt_src_cc_binary(name = name, srcs = srcs, deps = deps or [], copts = _copts(copts), data = data, env = env, **kwargs)
+        return
     cc_binary(
         name = name,
         srcs = srcs,
@@ -455,6 +459,9 @@ def qt_cc_test(name, srcs, deps = None, copts = [], data = [], env = {}, mocopts
     if moc_srcs:
         moc_kwargs = {"tags": kwargs.get("tags"), "testonly": True}
         deps = deps + [_moc_sources(name, moc_srcs, [], deps, kwargs.get("local_defines", []), mocopts, kwargs.get("target_compatible_with", []), moc_kwargs)]
+    if QT_FROM_SOURCE:
+        qt_src_cc_test(name = name, srcs = srcs, deps = deps, copts = _copts(copts), data = data, env = env, **kwargs)
+        return
     cc_test(
         name = name,
         srcs = srcs,

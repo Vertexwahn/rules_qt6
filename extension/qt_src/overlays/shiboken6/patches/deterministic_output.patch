@@ -1,0 +1,49 @@
+Make the generated sources independent of heap addresses.
+
+Two places emitted code by iterating containers whose order follows heap
+addresses, so the output changed between otherwise identical runs (which
+breaks Bazel's remote and disk caches):
+
+ * OpaqueContainerTypeHash is a QHash keyed by AbstractMetaType, whose
+   qHash() hashes the type entry pointer: the registerOpaqueContainers_*()
+   order varied. Registrations are now sorted by container name.
+ * The "Wrappers providing overrides" includes came from a QSet<QString>
+   whose insertion order follows pointer-keyed class data. They are now
+   sorted.
+
+--- a/sources/shiboken6/generator/shiboken/cppgenerator.cpp
++++ b/sources/shiboken6/generator/shiboken/cppgenerator.cpp
+@@ -570,8 +570,12 @@
+     for (const auto &f : getReusedOverridenFunctions(metaClass))
+         wrapperIncludes.insert(ShibokenGenerator::headerFileNameForClass(f->ownerClass()));
+     if (!wrapperIncludes.isEmpty()) {
++        // Sorted: the set's iteration order depends on insertion order,
++        // which follows pointer-keyed hashes and so varies between runs.
++        QStringList sortedWrapperIncludes(wrapperIncludes.cbegin(), wrapperIncludes.cend());
++        sortedWrapperIncludes.sort();
+         s  << "\n// Wrappers providing overrides\n";
+-        for (const auto &wrapperInclude : std::as_const(wrapperIncludes))
++        for (const auto &wrapperInclude : std::as_const(sortedWrapperIncludes))
+             s << "#include \"" << wrapperInclude << "\"\n";
+     }
+ 
+@@ -6850,8 +6854,18 @@
+                 << "Q_ASSERT(" << qVariantConverterVar << " != nullptr);\n";
+         }
+     }
++    // OpaqueContainerTypeHash is keyed by type entry pointer, so its iteration
++    // order depends on heap addresses. Sort by name for reproducible output.
++    QList<const OpaqueContainerData *> ordered;
++    ordered.reserve(opaqueContainers.size());
+     for (const auto &d : opaqueContainers)
+-        s << d.registrationCode;
++        ordered.append(&d);
++    std::sort(ordered.begin(), ordered.end(),
++              [](const OpaqueContainerData *lhs, const OpaqueContainerData *rhs) {
++                  return lhs->name < rhs->name;
++              });
++    for (const auto *d : ordered)
++        s << d->registrationCode;
+     s << outdent << "}\n\n";
+ }
+ 

@@ -1,0 +1,27 @@
+--- a/cc/private/link/finalize_link_action.bzl
++++ b/cc/private/link/finalize_link_action.bzl
+@@ -425,14 +425,16 @@
+     if not cc_toolchain._supports_param_files:
+         return False
+     elif is_dynamic_library(link_type):
+-        # On Unix, we currently can't split dynamic library links if they have interface outputs.
+-        # That was probably an unintended side effect of the change that introduced interface
+-        # outputs.
+-        if interface_output:
+-            # On Windows, We can always split the command line when building DLL.
+-            return feature_configuration.is_enabled(feature_names.TARGETS_WINDOWS)
+-        else:
+-            return True
++        # qt_bazel_workspace: upstream refuses to split a non-Windows dynamic
++        # library link that has an interface output, for the legacy
++        # link_dynamic_library.sh wrapper, which takes the interface library
++        # settings as leading positional arguments. hermetic-llvm's
++        # link-wrapper reads them from LLVM_INTERFACE_LIBRARY_* environment
++        # variables and forwards argv (so @params) to clang++ unchanged.
++        # Without a param file, linking a large Linux or macOS shared library
++        # (e.g. @openssl//:crypto) from a Windows host exceeds CreateProcessW's
++        # 32767-character command-line limit.
++        return True
+     elif link_type.linker_or_archiver == USE_LINKER:
+         return True
+     elif link_type.linker_or_archiver == USE_ARCHIVER:

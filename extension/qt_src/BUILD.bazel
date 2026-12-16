@@ -1,0 +1,7 @@
+# Building Qt from source (`qt.compile`, see build.bzl).
+#
+# The overlays (overlays/<component>/) and helper rules (defs/) are copied into the repositories
+# of the `build` extension: their BUILD files are named overlay.BUILD.bazel, so they are not
+# packages of rules_qt.
+
+exports_files(glob(["*.bzl"]) + ["rules.bzl.tpl"])

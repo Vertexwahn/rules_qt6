@@ -1,0 +1,111 @@
+# QtQuickControls2FluentWinUI3 (src/quickcontrols/fluentwinui3/CMakeLists.txt): a module of its own
+# since Qt 6.12, so the theme header includes its exports header.
+qt_export_header(
+    name = "quickcontrols2fluentwinui3_exports_h",
+    out = "generated_exports/qtquickcontrols2fluentwinui3exports.h",
+    module_infix = "QUICKCONTROLS2FLUENTWINUI3",
+)
+
+qt_depends_header(
+    name = "quickcontrols2fluentwinui3_depends_h",
+    out = "generated_exports/QtQuickControls2FluentWinUI3Depends",
+    dep_modules = [
+        "QtCore",
+        "QtGui",
+        "QtQml",
+        "QtQuick",
+        "QtQuickControls2",
+        "QtQuickControls2FluentWinUI3StyleImpl",
+        "QtQuickControls2Fusion",
+        "QtQuickControls2Impl",
+        "QtQuickTemplates2",
+    ],
+)
+
+qt_sync_headers(
+    name = "quickcontrols2fluentwinui3_sync_headers",
+    hdrs = glob(["src/quickcontrols/fluentwinui3/*.h"]),
+    generated_public_hdrs = [
+        ":quickcontrols2fluentwinui3_depends_h",
+        ":quickcontrols2fluentwinui3_exports_h",
+    ],
+    module_name = "QtQuickControls2FluentWinUI3",
+    source_dir = "src/quickcontrols/fluentwinui3",
+    version = QT_VERSION,
+    deps = [
+        ":qml_sync_headers",
+        ":quick_sync_headers",
+        ":quickcontrols2_sync_headers",
+        ":quickcontrols2fluentwinui3styleimpl_sync_headers",
+        ":quickcontrols2fusion_sync_headers",
+        ":quickcontrols2impl_sync_headers",
+        ":quicktemplates2_sync_headers",
+        "@qtbase//:core_sync_headers",
+        "@qtbase//:gui_sync_headers",
+    ],
+)
+
+qt_internal_library(
+    name = "quickcontrols2fluentwinui3",
+    srcs = [
+        "src/quickcontrols/fluentwinui3/qquickfluentwinui3theme.cpp",
+    ],
+    hdrs = glob(["src/quickcontrols/fluentwinui3/*.h"]),
+    copts = common_copts,
+    create_shared = False,
+    defines = ["QT_QUICKCONTROLS2FLUENTWINUI3_LIB"],
+    includes = ["src/quickcontrols/fluentwinui3"],
+    local_defines = common_local_defines + [
+        "QT_BUILD_QUICKCONTROLS2FLUENTWINUI3_LIB",
+        "QT_GUI_LIB",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_TO_ASCII",
+        "QT_QMLINTEGRATION_LIB",
+        "QT_QML_LIB",
+        "QT_QUICKCONTROLS2FLUENTWINUI3STYLEIMPL_LIB",
+        "QT_QUICKCONTROLS2FUSION_LIB",
+        "QT_QUICKCONTROLS2IMPL_LIB",
+        "QT_QUICKCONTROLS2_LIB",
+        "QT_QUICKTEMPLATES2_LIB",
+        "QT_QUICK_LIB",
+    ],
+    qml_args = {
+        "uri": "QtQuick.Controls.FluentWinUI3",
+        "major_version": "6",
+        "minor_version": str(QT_VERSION_MINOR),
+        "past_major_versions": ["2"],
+        "plugin_target": "qtquickcontrols2fluentwinui3styleplugin",
+        "class_name": "QtQuickControls2FluentWinUI3StylePlugin",
+        "plugin_optional": False,
+        "imports": ["QtQuick.Controls.Fusion auto"],
+        "qmlcache_target_name": "QuickControls2FluentWinUI3",
+        "qml_strip_prefix": "src/quickcontrols/fluentwinui3",
+        "qml_files": glob(["src/quickcontrols/fluentwinui3/*.qml"]),
+        "qml_singletons": ["Config.qml"],
+        "qml_source_versions": {"SearchField.qml": ["6.10"]},
+        "foreign_types": [
+            ":qml_moc_hdrs",
+            ":quick_moc_hdrs",
+            ":quickcontrols2_moc_hdrs",
+            ":quickcontrols2fluentwinui3styleimpl_moc_hdrs",
+            ":quickcontrols2fusion_moc_hdrs",
+            ":quickcontrols2impl_moc_hdrs",
+            ":quicktemplates2_moc_hdrs",
+            "@qtbase//:core_moc_hdrs",
+            "@qtbase//:gui_moc_hdrs",
+        ],
+    },
+    rcc_targets = [":qtquickcontrols2fluentwinui3style_rcc"],
+    deps = [
+        ":qml",
+        ":quick",
+        ":quickcontrols2",
+        ":quickcontrols2fluentwinui3_sync_headers",
+        ":quickcontrols2fluentwinui3styleimpl",
+        ":quickcontrols2fusion",
+        ":quickcontrols2impl",
+        ":quicktemplates2",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+    ],
+)

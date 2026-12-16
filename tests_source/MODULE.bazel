@@ -1,0 +1,190 @@
+"""Builds the rules_qt test projects (../tests) with Qt built from source.
+
+This is the root module for `qt.compile`: it provides the hermetic LLVM toolchain and the
+overrides of BCR modules that Qt built from source needs (see patches/).
+
+    cd tests_source && bazel test @rules_qt_tests//...
+"""
+
+module(name = "rules_qt_tests_source")
+
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_license", version = "1.0.0")
+bazel_dep(name = "rules_python", version = "1.8.0")
+bazel_dep(name = "rules_qt")
+local_path_override(
+    module_name = "rules_qt",
+    path = "..",
+)
+
+bazel_dep(name = "rules_qt_tests")
+local_path_override(
+    module_name = "rules_qt_tests",
+    path = "../tests",
+)
+
+qt = use_extension("@rules_qt//extension:qt.bzl", "build")
+qt.compile(
+    components = [
+        "qt5compat",
+        "qtbase",
+        "qtdeclarative",
+        "qtremoteobjects",
+        "pyside6",
+        "qttools",
+    ],
+    version = "6.10.2",
+)
+use_repo(qt, "pyside6", "shiboken6")
+
+# Hermetic LLVM toolchain
+
+bazel_dep(name = "llvm", version = "0.8.27")
+single_version_override(
+    module_name = "llvm",
+    patch_strip = 1,
+    patches = [
+        "//patches:llvm/header_search_paths.patch",
+        "//patches:llvm/windows_compiler_param_file.patch",
+        # Until hermeticbuild/pkgutil#8 is released: on Windows hosts, re-create
+        # the macOS SDK's framework directory symlinks so <CoreFoundation/...>
+        # headers resolve when cross-compiling to darwin.
+        "//patches:llvm/windows_pkg_dir_symlinks.patch",
+        "//patches:llvm/osx_cryptex_frameworks.patch",
+    ],
+    version = "0.8.27",
+)
+
+# Backends built into the from-source `@llvm-project` overlay (used for
+# `--@llvm//toolchain:bootstrap_stage=stage1_from_source`).
+# The prebuilt cross-compiler always has every backend, so this list does not
+# limit which `--platforms` we can compile for; it should mirror the CPUs we
+# ship (amd64 + arm64 across Linux/macOS/Windows).
+llvm = use_extension("@llvm//extensions:llvm.bzl", "llvm")
+llvm.version(llvm_version = "21.1.8")
+llvm.configure(
+    targets = [
+        "AArch64",
+        "X86",
+    ],
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+# Lets py_test run on the host execution platform (see platforms/BUILD.bazel).
+register_toolchains("//platforms:test_toolchain")
+
+# WebKit and JavaScriptCore (QtWebView's macOS plugin) are symlinks into
+# System/Cryptexes/OS in the macOS 26 SDK; patches/llvm/osx_cryptex_frameworks.patch
+# extracts the link targets too, so they resolve (the darwin sandbox rejects
+# dangling links whenever macOS is the execution platform).
+osx = use_extension("@llvm//extensions:osx.bzl", "osx")
+osx.frameworks(
+    names = [
+        "AVFAudio",
+        "AVFoundation",
+        "AVRouting",
+        "Accelerate",
+        "AppKit",
+        "ApplicationServices",
+        "AudioToolbox",
+        "AudioUnit",
+        "CFNetwork",
+        "Carbon",
+        "CloudKit",
+        "Cocoa",
+        "ColorSync",
+        "CoreAudio",
+        "CoreAudioTypes",
+        "CoreBluetooth",
+        "CoreData",
+        "CoreFoundation",
+        "CoreGraphics",
+        "CoreHaptics",
+        "CoreImage",
+        "CoreLocation",
+        "CoreMIDI",
+        "CoreMedia",
+        "CoreServices",
+        "CoreText",
+        "CoreVideo",
+        "DiskArbitration",
+        "FontServices",
+        "ForceFeedback",
+        "Foundation",
+        "GameController",
+        "IOBluetooth",
+        "IOKit",
+        "IOSurface",
+        "JavaScriptCore",
+        "ImageIO",
+        "Kernel",
+        "MediaToolbox",
+        "Metal",
+        "MetalKit",
+        "ModelIO",
+        "Network",
+        "OSLog",
+        "OpenGL",
+        "PCSC",
+        "PrintCore",
+        "QuartzCore",
+        "Security",
+        "Symbols",
+        "SystemConfiguration",
+        "UniformTypeIdentifiers",
+        "VideoToolbox",
+        "WebKit",
+        "_LocationEssentials",
+    ],
+)
+
+# QtPrintSupport on macOS (qcocoaprintdevice.mm) uses the CUPS PPD API and
+# links -lcups; libcups.tbd is not in the default minimal sysroot.
+osx.libraries(names = ["libcups"])
+
+# Overrides of BCR modules (only the root module can override)
+
+# Fixes of the ffmpeg overlay that are not in the BCR yet (ffmpeg@7.1.1.bcr.beta.16, in review):
+# include paths of its libraries and no -lpthread probes on Windows
+single_version_override(
+    module_name = "ffmpeg",
+    patch_strip = 1,
+    patches = ["//patches:ffmpeg/overlay_fixes.patch"],
+    version = "7.1.1.bcr.beta.15",
+)
+
+single_version_override(
+    module_name = "libglvnd",
+    patch_strip = 1,
+    patches = ["//patches:libglvnd/as_needed.patch"],
+    version = "1.7.0",
+)
+
+single_version_override(
+    module_name = "openssl",
+    patch_strip = 1,
+    patches = [
+        "//patches:openssl/perlasm_gnu_section_syntax.patch",
+        "//patches:openssl/windows_clang.patch",
+    ],
+    version = "3.5.8.bcr.0",
+)
+
+# Use a linker param file for shared library links that also produce an interface library
+# (.ifso/.tbd), so Windows hosts can link large Linux/macOS shared libraries.
+single_version_override(
+    module_name = "rules_cc",
+    patch_strip = 1,
+    patches = ["//patches:rules_cc/link_param_file_with_interface_library.patch"],
+    version = "0.2.28",
+)
+
+# Adds a windows/arm64 Perl toolchain (x86_64 Strawberry Perl under emulation), so the Perl
+# code generation of OpenSSL works when the execution platform is windows_arm64.
+single_version_override(
+    module_name = "rules_perl",
+    patch_strip = 1,
+    patches = ["//patches:rules_perl/windows_arm64_emulated_x86_64.patch"],
+    version = "1.1.2",
+)

@@ -1,0 +1,8 @@
+# BlurItem.qml is a QML file of the QtQuick.Effects module since Qt 6.12
+qt_generate_qrc(
+    name = "effects_qrc",
+    srcs = ["src/effects/BlurItem.qml"],
+    out = "effects.qrc",
+    prefix = "/qt-project.org/imports/QtQuick/Effects",
+    strip_prefix = "src/effects",
+)

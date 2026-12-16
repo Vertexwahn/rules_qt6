@@ -1,0 +1,484 @@
+load("//:version.bzl", "QT_VERSION_MAJOR_MINOR")
+load(
+    "@qt//:qt.bzl",
+    "qt_cc_library",
+    "qt_dbus_interface",
+    "qt_export_header",
+    "qt_module_headers",
+    "qt_plugin",
+    "qt_qml_module",
+)
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_license//rules:license.bzl", "license")
+
+package(
+    default_applicable_licenses = [":license"],
+    default_visibility = ["//visibility:public"],
+)
+
+license(
+    name = "license",
+    license_kinds = [
+        "@rules_license//licenses/spdx:LGPL-3.0-only",
+        "@rules_license//licenses/spdx:GPL-2.0-only",
+        "@rules_license//licenses/spdx:GPL-3.0-only",
+    ],
+    license_text = "LICENSES/LGPL-3.0-only.txt",
+)
+
+license(
+    name = "license_poly2tri",
+    license_kinds = ["@rules_license//licenses/spdx:BSD-3-Clause"],
+    license_text = "src/3rdparty/poly2tri/LICENSE",
+)
+
+license(
+    name = "license_clipper",
+    license_kinds = ["@rules_license//licenses/spdx:BSL-1.0"],
+    license_text = "src/3rdparty/clipper/LICENSE",
+)
+
+license(
+    name = "license_clip2tri",
+    license_kinds = ["@rules_license//licenses/spdx:MIT"],
+    license_text = "src/3rdparty/clip2tri/LICENSE",
+)
+
+cc_library(
+    name = "poly2tri",
+    srcs = [
+        "src/3rdparty/poly2tri/common/shapes.cpp",
+        "src/3rdparty/poly2tri/sweep/advancing_front.cpp",
+        "src/3rdparty/poly2tri/sweep/cdt.cpp",
+        "src/3rdparty/poly2tri/sweep/sweep.cpp",
+        "src/3rdparty/poly2tri/sweep/sweep_context.cpp",
+    ],
+    hdrs = [
+        "src/3rdparty/poly2tri/common/shapes.h",
+        "src/3rdparty/poly2tri/common/utils.h",
+        "src/3rdparty/poly2tri/poly2tri.h",
+        "src/3rdparty/poly2tri/sweep/advancing_front.h",
+        "src/3rdparty/poly2tri/sweep/cdt.h",
+        "src/3rdparty/poly2tri/sweep/sweep.h",
+        "src/3rdparty/poly2tri/sweep/sweep_context.h",
+    ],
+    applicable_licenses = [":license_poly2tri"],
+    copts = ["-w"],
+    includes = ["src/3rdparty/poly2tri"],
+)
+
+cc_library(
+    name = "clipper",
+    srcs = ["src/3rdparty/clipper/clipper.cpp"],
+    hdrs = ["src/3rdparty/clipper/clipper.h"],
+    applicable_licenses = [":license_clipper"],
+    copts = ["-w"],
+    includes = ["src/3rdparty/clipper"],
+)
+
+cc_library(
+    name = "clip2tri",
+    srcs = ["src/3rdparty/clip2tri/clip2tri.cpp"],
+    hdrs = ["src/3rdparty/clip2tri/clip2tri.h"],
+    applicable_licenses = [":license_clip2tri"],
+    copts = ["-w"],
+    includes = ["src/3rdparty/clip2tri"],
+    deps = [
+        ":clipper",
+        ":poly2tri",
+    ],
+)
+
+# ============================================================================
+# Qt6Positioning
+# ============================================================================
+
+qt_export_header(
+    name = "positioning_export",
+    module_Header = "Positioning",
+    module_name = "positioning",
+)
+
+POSITIONING_HEADERS = [
+    "src/positioning/qclipperutils_p.h",
+    "src/positioning/qdoublematrix4x4_p.h",
+    "src/positioning/qdoublevector2d_p.h",
+    "src/positioning/qdoublevector3d_p.h",
+    "src/positioning/qgeoaddress.h",
+    "src/positioning/qgeoaddress_p.h",
+    "src/positioning/qgeoareamonitorinfo.h",
+    "src/positioning/qgeoareamonitorsource.h",
+    "src/positioning/qgeocircle.h",
+    "src/positioning/qgeocircle_p.h",
+    "src/positioning/qgeocoordinate.h",
+    "src/positioning/qgeocoordinate_p.h",
+    "src/positioning/qgeocoordinateobject_p.h",
+    "src/positioning/qgeolocation.h",
+    "src/positioning/qgeolocation_p.h",
+    "src/positioning/qgeopath.h",
+    "src/positioning/qgeopath_p.h",
+    "src/positioning/qgeopolygon.h",
+    "src/positioning/qgeopolygon_p.h",
+    "src/positioning/qgeopositioninfo.h",
+    "src/positioning/qgeopositioninfo_p.h",
+    "src/positioning/qgeopositioninfosource.h",
+    "src/positioning/qgeopositioninfosource_p.h",
+    "src/positioning/qgeopositioninfosourcefactory.h",
+    "src/positioning/qgeorectangle.h",
+    "src/positioning/qgeorectangle_p.h",
+    "src/positioning/qgeosatelliteinfo.h",
+    "src/positioning/qgeosatelliteinfo_p.h",
+    "src/positioning/qgeosatelliteinfosource.h",
+    "src/positioning/qgeosatelliteinfosource_p.h",
+    "src/positioning/qgeoshape.h",
+    "src/positioning/qgeoshape_p.h",
+    "src/positioning/qlocationutils_p.h",
+    "src/positioning/qnmeapositioninfosource.h",
+    "src/positioning/qnmeapositioninfosource_p.h",
+    "src/positioning/qnmeasatelliteinfosource.h",
+    "src/positioning/qnmeasatelliteinfosource_p.h",
+    "src/positioning/qpositioningglobal.h",
+    "src/positioning/qpositioningglobal_p.h",
+    "src/positioning/qwebmercator_p.h",
+]
+
+qt_module_headers(
+    name = "positioning_headers",
+    hdrs = POSITIONING_HEADERS,
+    extra_deps = [":positioning_export"],
+    module_name = "Positioning",
+)
+
+qt_cc_library(
+    name = "positioning",
+    srcs = [
+        "src/positioning/qclipperutils.cpp",
+        "src/positioning/qdoublematrix4x4.cpp",
+        "src/positioning/qdoublevector2d.cpp",
+        "src/positioning/qdoublevector3d.cpp",
+        "src/positioning/qgeoaddress.cpp",
+        "src/positioning/qgeoareamonitorinfo.cpp",
+        "src/positioning/qgeoareamonitorsource.cpp",
+        "src/positioning/qgeocircle.cpp",
+        "src/positioning/qgeocoordinate.cpp",
+        "src/positioning/qgeocoordinateobject.cpp",
+        "src/positioning/qgeolocation.cpp",
+        "src/positioning/qgeopath.cpp",
+        "src/positioning/qgeopolygon.cpp",
+        "src/positioning/qgeopositioninfo.cpp",
+        "src/positioning/qgeopositioninfosource.cpp",
+        "src/positioning/qgeopositioninfosourcefactory.cpp",
+        "src/positioning/qgeorectangle.cpp",
+        "src/positioning/qgeosatelliteinfo.cpp",
+        "src/positioning/qgeosatelliteinfosource.cpp",
+        "src/positioning/qgeoshape.cpp",
+        "src/positioning/qlocationutils.cpp",
+        "src/positioning/qnmeapositioninfosource.cpp",
+        "src/positioning/qnmeasatelliteinfosource.cpp",
+        "src/positioning/qwebmercator.cpp",
+    ],
+    hdrs = POSITIONING_HEADERS,
+    copts = ["-w"],
+    included_moc_hdrs = [
+        "src/positioning/qgeoareamonitorsource.h",
+        "src/positioning/qgeocircle.h",
+        "src/positioning/qgeocoordinate.h",
+        "src/positioning/qgeocoordinateobject_p.h",
+        "src/positioning/qgeopath.h",
+        "src/positioning/qgeopath_p.h",
+        "src/positioning/qgeopolygon.h",
+        "src/positioning/qgeopolygon_p.h",
+        "src/positioning/qgeopositioninfosource.h",
+        "src/positioning/qgeorectangle.h",
+        "src/positioning/qgeosatelliteinfosource.h",
+        "src/positioning/qgeoshape.h",
+        "src/positioning/qnmeapositioninfosource.h",
+        "src/positioning/qnmeapositioninfosource_p.h",
+        "src/positioning/qnmeasatelliteinfosource.h",
+        "src/positioning/qnmeasatelliteinfosource_p.h",
+    ],
+    includes = ["src/positioning"],
+    local_defines = [
+        "QT_BUILDING_QT",
+        "QT_BUILD_POSITIONING_LIB",
+        "QT_NO_CONTEXTLESS_CONNECT",
+    ],
+    deps = [
+        ":clip2tri",
+        ":clipper",
+        ":positioning_export",
+        ":positioning_headers",
+        "@qtbase//:core",
+    ],
+    create_shared = True,
+    dynamic_deps = [
+        "@qtbase//:core_shared",
+    ],
+    exports_filter = [
+        ":clip2tri",
+        ":clipper",
+        ":poly2tri",
+    ],
+)
+
+# ============================================================================
+# Qt6PositioningQuick + positioningquickplugin
+# ============================================================================
+
+qt_export_header(
+    name = "positioningquick_export",
+    module_Header = "PositioningQuick",
+    module_name = "positioningquick",
+)
+
+POSITIONINGQUICK_HEADERS = [
+    "src/positioningquick/locationsingleton_p.h",
+    "src/positioningquick/qdeclarativegeoaddress_p.h",
+    "src/positioningquick/qdeclarativegeolocation_p.h",
+    "src/positioningquick/qdeclarativepluginparameter_p.h",
+    "src/positioningquick/qdeclarativeposition_p.h",
+    "src/positioningquick/qdeclarativepositionsource_p.h",
+    "src/positioningquick/qdeclarativesatellitesource_p.h",
+    "src/positioningquick/qpositioningquickglobal.h",
+    "src/positioningquick/qpositioningquickglobal_p.h",
+    "src/positioningquick/qpositioningquickmodule_p.h",
+    "src/positioningquick/qquickgeocoordinateanimation_p.h",
+    "src/positioningquick/qquickgeocoordinateanimation_p_p.h",
+]
+
+qt_module_headers(
+    name = "positioningquick_headers",
+    hdrs = POSITIONINGQUICK_HEADERS,
+    extra_deps = [":positioningquick_export"],
+    module_name = "PositioningQuick",
+)
+
+qt_qml_module(
+    name = "positioningquick",
+    srcs = [
+        "src/positioningquick/locationsingleton.cpp",
+        "src/positioningquick/qdeclarativegeoaddress.cpp",
+        "src/positioningquick/qdeclarativegeolocation.cpp",
+        "src/positioningquick/qdeclarativepluginparameter.cpp",
+        "src/positioningquick/qdeclarativeposition.cpp",
+        "src/positioningquick/qdeclarativepositionsource.cpp",
+        "src/positioningquick/qdeclarativesatellitesource.cpp",
+        "src/positioningquick/qpositioningquickmodule.cpp",
+        "src/positioningquick/qquickgeocoordinateanimation.cpp",
+    ],
+    hdrs = POSITIONINGQUICK_HEADERS,
+    generate_plugin = False,
+    import_name = "QtPositioning",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    included_moc_hdrs = [
+        "src/positioningquick/locationsingleton_p.h",
+        "src/positioningquick/qdeclarativegeoaddress_p.h",
+        "src/positioningquick/qdeclarativegeolocation_p.h",
+        "src/positioningquick/qdeclarativepluginparameter_p.h",
+        "src/positioningquick/qdeclarativeposition_p.h",
+        "src/positioningquick/qdeclarativepositionsource_p.h",
+        "src/positioningquick/qpositioningquickmodule_p.h",
+        "src/positioningquick/qquickgeocoordinateanimation_p.h",
+    ],
+    includes = ["src/positioningquick"],
+    local_defines = [
+        "QT_BUILD_POSITIONINGQUICK_LIB",
+    ],
+    plugin_class_name = "QtPositioningDeclarativeModule",
+    plugin_target = "positioningquickplugin",
+    deps = [
+        ":positioning",
+        ":positioningquick_export",
+        ":positioningquick_headers",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtbase//:network",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+    create_shared = True,
+    dynamic_deps = [
+        ":positioning_shared",
+        "@qtdeclarative//:quick_shared",
+        "@qtdeclarative//:qmlmeta_shared",
+        "@qtdeclarative//:qmlmodels_shared",
+        "@qtdeclarative//:qmlworkerscript_shared",
+        "@qtdeclarative//:qml_shared",
+        "@qtbase//:opengl_shared",
+        "@qtbase//:gui_shared",
+        "@qtbase//:network_shared",
+        "@qtbase//:core_shared",
+    ] + select({
+        "@platforms//os:windows": [],
+        "//conditions:default": ["@qtbase//:dbus_shared"],
+    }),
+)
+
+qt_plugin(
+    name = "positioningquickplugin",
+    srcs = ["src/positioningquick/positioningplugin.cpp"],
+    moc_opts = ["-Muri=QtPositioning"],
+    plugin_class_name = "QtPositioningDeclarativeModule",
+    deps = [
+        ":positioning",
+        ":positioningquick",
+        "@qtbase//:core",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+)
+
+# ============================================================================
+# Position Plugins
+# ============================================================================
+
+qt_plugin(
+    name = "qtposition_positionpoll",
+    srcs = [
+        "src/plugins/position/positionpoll/positionpollfactory.cpp",
+        "src/plugins/position/positionpoll/qgeoareamonitor_polling.cpp",
+    ],
+    hdrs = [
+        "src/plugins/position/positionpoll/positionpollfactory.h",
+        "src/plugins/position/positionpoll/qgeoareamonitor_polling.h",
+    ],
+    included_moc_hdrs = [
+        "src/plugins/position/positionpoll/positionpollfactory.h",
+        "src/plugins/position/positionpoll/qgeoareamonitor_polling.h",
+    ],
+    includes = ["src/plugins/position/positionpoll"],
+    plugin_class_name = "QGeoPositionInfoSourceFactoryPoll",
+    textual_hdrs = ["src/plugins/position/positionpoll/plugin.json"],
+    deps = [
+        ":positioning",
+        "@qtbase//:core",
+    ],
+)
+
+qt_plugin(
+    name = "qtposition_nmea",
+    srcs = [
+        "src/plugins/position/nmea/qgeopositioninfosourcefactory_nmea.cpp",
+        "src/plugins/position/nmea/qiopipe.cpp",
+    ],
+    hdrs = [
+        "src/plugins/position/nmea/qgeopositioninfosourcefactory_nmea.h",
+        "src/plugins/position/nmea/qiopipe_p.h",
+    ],
+    included_moc_hdrs = [
+        "src/plugins/position/nmea/qgeopositioninfosourcefactory_nmea.h",
+        "src/plugins/position/nmea/qiopipe_p.h",
+    ],
+    includes = ["src/plugins/position/nmea"],
+    local_defines = ["QT_NMEA_PLUGIN_HAS_SERIALPORT"],
+    plugin_class_name = "QGeoPositionInfoSourceFactoryNmea",
+    textual_hdrs = ["src/plugins/position/nmea/plugin.json"],
+    deps = [
+        ":positioning",
+        "@qtbase//:core",
+        "@qtbase//:network",
+        "@qtserialport//:serialport",
+    ],
+)
+
+qt_dbus_interface(
+    name = "geoclue2_dbus",
+    srcs = [
+        "src/plugins/position/geoclue2/org.freedesktop.GeoClue2.Client.xml",
+        "src/plugins/position/geoclue2/org.freedesktop.GeoClue2.Location.xml",
+        "src/plugins/position/geoclue2/org.freedesktop.GeoClue2.Manager.xml",
+    ],
+    flags = [
+        "-N",
+        "-i",
+        "geocluetypes.h",
+        "--namespace",
+        "QtPositioningPrivate",
+    ],
+)
+
+filegroup(
+    name = "geoclue2_dbus_hdrs",
+    srcs = [":geoclue2_dbus"],
+    output_group = "headers",
+)
+
+filegroup(
+    name = "geoclue2_dbus_srcs",
+    srcs = [":geoclue2_dbus"],
+    output_group = "sources",
+)
+
+qt_plugin(
+    name = "qtposition_geoclue2",
+    srcs = [
+        "src/plugins/position/geoclue2/geocluetypes.cpp",
+        "src/plugins/position/geoclue2/qgeopositioninfosource_geoclue2.cpp",
+        "src/plugins/position/geoclue2/qgeopositioninfosourcefactory_geoclue2.cpp",
+        ":geoclue2_dbus_srcs",
+    ],
+    hdrs = [
+        "src/plugins/position/geoclue2/geocluetypes.h",
+        "src/plugins/position/geoclue2/qgeopositioninfosource_geoclue2_p.h",
+        "src/plugins/position/geoclue2/qgeopositioninfosourcefactory_geoclue2.h",
+        ":geoclue2_dbus_hdrs",
+    ],
+    included_moc_hdrs = [
+        "src/plugins/position/geoclue2/qgeopositioninfosource_geoclue2_p.h",
+        "src/plugins/position/geoclue2/qgeopositioninfosourcefactory_geoclue2.h",
+        ":geoclue2_dbus_hdrs",
+    ],
+    includes = ["src/plugins/position/geoclue2"],
+    plugin_class_name = "QGeoPositionInfoSourceFactoryGeoclue2",
+    target_compatible_with = ["@platforms//os:linux"],
+    textual_hdrs = ["src/plugins/position/geoclue2/plugin.json"],
+    deps = [
+        ":geoclue2_dbus",
+        ":positioning",
+        "@qtbase//:core",
+        "@qtbase//:dbus",
+    ],
+)
+
+qt_plugin(
+    name = "qtposition_cl",
+    srcs = [
+        "src/plugins/position/corelocation/qgeopositioninfosource_cl.mm",
+        "src/plugins/position/corelocation/qgeopositioninfosourcefactory_cl.mm",
+    ],
+    hdrs = [
+        "src/plugins/position/corelocation/qgeopositioninfosource_cl_p.h",
+        "src/plugins/position/corelocation/qgeopositioninfosourcefactory_cl.h",
+    ],
+    included_moc_hdrs = [
+        "src/plugins/position/corelocation/qgeopositioninfosource_cl_p.h",
+        "src/plugins/position/corelocation/qgeopositioninfosourcefactory_cl.h",
+    ],
+    includes = ["src/plugins/position/corelocation"],
+    linkopts = [
+        "-framework",
+        "CoreLocation",
+        "-framework",
+        "Foundation",
+    ],
+    plugin_class_name = "QGeoPositionInfoSourceFactoryCL",
+    target_compatible_with = ["@platforms//os:macos"],
+    textual_hdrs = ["src/plugins/position/corelocation/plugin.json"],
+    deps = [
+        ":positioning",
+        "@qtbase//:core",
+    ],
+)
+
+cc_library(
+    name = "position_plugins",
+    deps = [
+        ":qtposition_nmea",
+        ":qtposition_positionpoll",
+    ] + select({
+        "@platforms//os:linux": [":qtposition_geoclue2"],
+        "@platforms//os:macos": [":qtposition_cl"],
+        "//conditions:default": [],
+    }),
+)
+

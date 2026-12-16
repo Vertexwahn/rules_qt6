@@ -1,0 +1,4 @@
+exports_files(glob(
+    ["*.bzl", "*/*/*.bazel"],
+    allow_empty = True,
+))

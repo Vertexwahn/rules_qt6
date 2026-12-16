@@ -1,0 +1,212 @@
+# Shiboken's own test suite (sources/shiboken6/tests): C++ test libraries,
+# their generated bindings, and upstream's Python tests run unchanged as
+# py_tests. It exercises the whole generate -> compile -> import pipeline
+# without Qt.
+#
+# The tests call upstream's shiboken_paths.init_paths(), which only needs
+# BUILD_DIR to name an existing directory; the modules themselves are found
+# through the `:bindings` py_library.
+
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+load("//:shiboken.bzl", "shiboken_module")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_testonly = True,
+    default_visibility = ["//visibility:public"],
+)
+
+exports_files(glob(["**"]))
+
+# Generator options shared by all test bindings (the project files'
+# options; GENERATOR_EXTRA_FLAGS adds nothing on Linux).
+_FLAGS = [
+    "--enable-parent-ctor-heuristic",
+    "--lean-headers",
+]
+
+_NB_BOOL = ["--use-isnull-as-nb-bool"]
+
+# The test libraries' *_IMPORT macros are empty, so with the bindings' usual
+# -fvisibility=hidden each module would keep private copies of the libraries'
+# type_info objects. libc++ compares type_info by address, so dynamic_cast
+# inside libsample on an object created by sample.abi3.so then fails
+# (samplebinding/multiple_derived_test.py); libstdc++, which upstream uses,
+# falls back to comparing names. Qt is not affected: Q_DECL_IMPORT is
+# visibility("default").
+_COPTS = ["-fvisibility=default"]
+
+# ---------------------------------------------------------------------------
+# C++ libraries. Shared, as upstream builds them: `other` and `sample` share
+# libsample's types, so there must be a single copy.
+# ---------------------------------------------------------------------------
+
+[cc_library(
+    name = lib,
+    # libsample/main.cpp is a standalone program, not part of the library.
+    srcs = glob(
+        [lib + "/*.cpp"],
+        exclude = ["libsample/main.cpp"],
+    ),
+    hdrs = glob([lib + "/*.h"]),
+    copts = ["-std=c++17"],
+    includes = [lib],
+    local_defines = [lib.upper() + "_BUILD"],
+    deps = deps,
+) for lib, deps in [
+    ("libminimal", []),
+    ("libsample", [":libminimal_macros"]),
+    ("libsmart", [":libminimal_macros"]),
+    ("libother", [
+        ":libminimal_macros",
+        ":libsample",
+        ":libsmart",
+    ]),
+]]
+
+# The export macros the other libraries include as "../libminimal/...".
+cc_library(
+    name = "libminimal_macros",
+    hdrs = ["libminimal/libminimalmacros.h"],
+)
+
+[cc_shared_library(
+    name = lib + "_shared",
+    shared_lib_name = lib + ".so",
+    dynamic_deps = dynamic_deps,
+    deps = [":" + lib],
+) for lib, dynamic_deps in [
+    ("libminimal", []),
+    ("libsample", []),
+    ("libsmart", []),
+    ("libother", [
+        ":libsample_shared",
+        ":libsmart_shared",
+    ]),
+]]
+
+# `other` includes <libsample/...> relative to this directory, and its
+# global.h includes the sample and smart ones.
+cc_library(
+    name = "tests_root_include",
+    hdrs = [
+        "samplebinding/global.h",
+        "smartbinding/global.h",
+    ],
+    includes = ["."],
+)
+
+# ---------------------------------------------------------------------------
+# Bindings
+# ---------------------------------------------------------------------------
+
+shiboken_module(
+    name = "minimal",
+    dynamic_deps = [":libminimal_shared"],
+    copts = _COPTS,
+    flags = _FLAGS + _NB_BOOL,
+    global_header = "minimalbinding/global.h",
+    package = "minimal",
+    typesystem = "minimalbinding/typesystem_minimal.xml",
+    deps = [":libminimal"],
+)
+
+shiboken_module(
+    name = "sample",
+    dynamic_deps = [":libsample_shared"],
+    copts = _COPTS,
+    flags = _FLAGS + _NB_BOOL,
+    global_header = "samplebinding/global.h",
+    package = "sample",
+    typesystem = "samplebinding/typesystem_sample.xml",
+    typesystem_deps = [
+        "samplebinding/samplesnippets.cpp",
+        "samplebinding/simplefile_glue.cpp",
+    ],
+    deps = [":libsample"],
+)
+
+shiboken_module(
+    name = "smart",
+    dynamic_deps = [":libsmart_shared"],
+    copts = _COPTS,
+    flags = _FLAGS + _NB_BOOL,
+    global_header = "smartbinding/global.h",
+    package = "smart",
+    typesystem = "smartbinding/typesystem_smart.xml",
+    deps = [":libsmart"],
+)
+
+shiboken_module(
+    name = "other",
+    dynamic_deps = [
+        ":libother_shared",
+        ":libsample_shared",
+        ":libsmart_shared",
+    ],
+    copts = _COPTS,
+    flags = _FLAGS,
+    global_header = "otherbinding/global.h",
+    header_deps = [
+        ":sample_headers",
+        ":smart_headers",
+    ],
+    package = "other",
+    typesystem = "otherbinding/typesystem_other.xml",
+    typesystem_deps = [
+        "samplebinding/samplesnippets.cpp",
+        "samplebinding/simplefile_glue.cpp",
+        "samplebinding/typesystem_sample.xml",
+        "smartbinding/typesystem_smart.xml",
+    ],
+    deps = [
+        ":libother",
+        ":tests_root_include",
+    ],
+)
+
+# ---------------------------------------------------------------------------
+# Python tests
+# ---------------------------------------------------------------------------
+
+py_library(
+    name = "bindings",
+    srcs = [
+        "shiboken_paths.py",
+        "shiboken_test_helper.py",
+    ],
+    data = [
+        # Copied and reloaded by otherbinding/module_reload_test.py.
+        "otherbinding/test_module_template.py",
+        ":minimal",
+        ":other",
+        ":sample",
+        ":smart",
+    ],
+    imports = ["."],
+    deps = ["//shiboken6"],
+)
+
+# Upstream tests that fail here, with the reason.
+_EXPECTED_FAILURES = {}
+
+[py_test(
+    name = test[:-len(".py")].replace("binding/", "_").replace("module/", "_"),
+    size = "small",
+    srcs = [test],
+    env = {"BUILD_DIR": "."},
+    main = test,
+    tags = ["manual"] if test in _EXPECTED_FAILURES else [],
+    deps = [":bindings"],
+) for test in glob([
+    "minimalbinding/*_test.py",
+    "samplebinding/*_test.py",
+    "otherbinding/*_test.py",
+    "smartbinding/*_test.py",
+    "shibokenmodule/*_test.py",
+])]
+
+test_suite(name = "tests")

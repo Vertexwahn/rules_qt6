@@ -1,0 +1,149 @@
+# Upstream PySide6 tests (sources/pyside6/tests), run unchanged as py_tests.
+#
+# A test is generated for every PYSIDE_TEST() entry (upstream_tests.bzl)
+# whose imported PySide modules are all built (BUILT_MODULES); the rest wait
+# for their modules. Upstream's init_paths.init_test_paths() only needs
+# BUILD_DIR to name an existing directory; PySide6 and shiboken6 come from
+# the py_library deps.
+
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+load("//:pyside.bzl", "BUILT_MODULES", "TEST_PYTHONPATH")
+load(":upstream_tests.bzl", "UPSTREAM_TESTS")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_testonly = True,
+    default_visibility = ["//visibility:public"],
+)
+
+exports_files(glob(["**"]))
+
+# Test directories that are run, once their modules are built.
+_DIRS = [
+    "Qt3DExtras",
+    "QtBluetooth",
+    "QtCharts",
+    "QtCore",
+    "QtDBus",
+    "QtDataVisualization",
+    "QtGraphs",
+    "QtGui",
+    "QtHelp",
+    "QtLocation",
+    "QtMultimedia",
+    "QtMultimediaWidgets",
+    "QtNetwork",
+    "QtNfc",
+    "QtOpenGL",
+    "QtPositioning",
+    "QtPrintSupport",
+    "QtQml",
+    "QtQuickTest",
+    "QtRemoteObjects",
+    "QtScxml",
+    "QtSensors",
+    "QtSerialBus",
+    "QtSerialPort",
+    "QtSql",
+    "QtStateMachine",
+    "QtSvg",
+    "QtSvgWidgets",
+    "QtTest",
+    "QtTextToSpeech",
+    "QtUiTools",
+    "QtWidgets",
+    "QtXml",
+    "registry",
+    "signals",
+    "support",
+]
+
+# Upstream tests that fail here, with the reason. They are still built and
+# can be run by name, but are tagged manual.
+EXPECTED_FAILURES = {
+    # Stale upstream: typesystem_core_common.xml removes
+    # QThread.currentThreadId() (remove="all"), so this fails upstream too.
+    "QtCore/qhandle_test.py": "QThread.currentThreadId is not wrapped",
+    # Need a real windowing system; QT_QPA_PLATFORM=offscreen has no native
+    # display, native events or OpenGL context.
+    "QtGui/nativeinterface_test.py": "needs the xcb platform (an X display)",
+    "QtOpenGL/qopenglbuffer_test.py": "needs an OpenGL context (an X display)",
+    "QtWidgets/qwidget_test.py": "needs native window events (an X display)",
+    # Qt3D and Data Visualization render through OpenGL and crash when no
+    # context can be created ("QRhiGles2: Failed to create context").
+    "Qt3DExtras/qt3dextras_test.py": "needs an OpenGL context (an X display)",
+    "QtDataVisualization/datavisualization_test.py": "needs an OpenGL context (an X display)",
+    # Imports the PyPI `distro` package and compares against signatures
+    # recorded from upstream's own builds.
+    "registry/existence_test.py": "needs the PyPI distro package",
+}
+
+# Files that a directory's tests read from other directories.
+EXTRA_DATA = {
+    "QtSvgWidgets": ["QtSvg/tiger.svg"],
+}
+
+# Tests that upstream only adds on some platforms (if() blocks in
+# tests/<dir>/CMakeLists.txt).
+PLATFORM_ONLY = {
+    "QtCore/qhandle_test.py": ["@platforms//os:linux"],  # if(X11)
+    "QtDBus/test_dbus.py": ["@platforms//os:linux"],
+    "QtGui/qimage_win_test.py": ["@platforms//os:windows"],
+    "QtRemoteObjects/dynamic_types_test.py": ["@platforms//os:linux", "@platforms//os:windows"],
+    "QtRemoteObjects/integration_test.py": ["@platforms//os:linux", "@platforms//os:windows"],
+    "QtRemoteObjects/repfile_test.py": ["@platforms//os:linux", "@platforms//os:windows"],
+}
+
+# For child interpreters that tests start (QtCore/qsharedmemory_test.py runs
+# qsharedmemory_client.py): they do not inherit the import path the py_test
+# bootstrap sets up. Relative to the test's working directory, the main
+# repository's runfiles root.
+_PYTHONPATH = TEST_PYTHONPATH
+
+py_library(
+    name = "helpers",
+    srcs = ["init_paths.py"] + glob([
+        "util/*.py",
+        "util/helper/*.py",
+    ]),
+    data = [
+        "//:sources/shiboken6/tests/shiboken_paths.py",
+        # QtGui/qicon_test.py
+        "//:sources/pyside6/doc/tutorials/basictutorial/icons.png",
+    ],
+    imports = ["util"],
+    deps = ["//:PySide6"],
+)
+
+[[py_test(
+    name = d + "_" + test[:-len(".py")],
+    size = "small",
+    srcs = [d + "/" + test],
+    # Files the tests open or import next to themselves (.ini, .qrc,
+    # helper modules, ...).
+    data = glob([d + "/**"] + EXTRA_DATA.get(d, [])),
+    env = {
+        "BUILD_DIR": ".",
+        "PYTHONPATH": _PYTHONPATH,
+        # init_test_paths(True) adds QT_DIR/lib (for testbinding) to the
+        # library path; it only has to exist.
+        "QT_DIR": ".",
+        # No display: the offscreen platform plugin is linked into QtGui.
+        "QT_QPA_PLATFORM": "offscreen",
+    },
+    # `python <dir>/<test>.py` puts <dir> first on sys.path; tests import
+    # helper modules next to them (signals/samenamesender.py, ...).
+    imports = [d],
+    main = d + "/" + test,
+    tags = ["manual"] if (d + "/" + test) in EXPECTED_FAILURES else [],
+    target_compatible_with = select({
+        c: []
+        for c in PLATFORM_ONLY[d + "/" + test]
+    } | {
+        "//conditions:default": ["@platforms//:incompatible"],
+    }) if (d + "/" + test) in PLATFORM_ONLY else [],
+    deps = [":helpers"],
+) for test, modules in UPSTREAM_TESTS[d].items() if all([m in BUILT_MODULES for m in modules])] for d in _DIRS]
+
+test_suite(name = "tests")
