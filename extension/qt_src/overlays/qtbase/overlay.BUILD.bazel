@@ -1383,7 +1383,11 @@ qt_internal_library(
         "@platforms//os:windows": ["-UQT_NO_CAST_TO_ASCII"],
         "//conditions:default": [],
     }),
-    cxxopts = ["-std=gnu++20"],
+    cxxopts = ["-std=gnu++20"] + select({
+        # Qt 6.12's qthread_win.cpp uses QSpan without including qspan.h (relies on PCH).
+        "@platforms//os:windows": ["-include", "QtCore/qspan.h"],
+        "//conditions:default": [],
+    }),
     defines = common_defines + ["QT_CORE_LIB"],
     # Third-party libraries linked statically into libcore_shared.so. They are
     # compiled with default visibility, so their symbols are exported and other

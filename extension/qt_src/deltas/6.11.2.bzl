@@ -15,6 +15,9 @@ DELTAS = {
                 "src/corelib/io/qrandomaccessasyncfile.cpp",
                 "src/corelib/io/qrandomaccessasyncfile_threadpool.cpp",
             ],
+            "src/corelib/io/qfilesystemwatcher_fsevents.mm": [
+                "src/corelib/io/qrandomaccessasyncfile_darwin.mm",
+            ],
             "src/corelib/thread/qmutex.cpp": [
                 "src/corelib/thread/qatomicwait.cpp",
                 "src/corelib/thread/qlatch.cpp",

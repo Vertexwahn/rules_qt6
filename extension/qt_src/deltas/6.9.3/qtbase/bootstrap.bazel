@@ -87,7 +87,6 @@ qt_cc_library(
             "src/corelib/io/qstandardpaths_win.cpp",
             "src/corelib/kernel/qcoreapplication_win.cpp",
             "src/corelib/kernel/qfunctions_win.cpp",
-            "src/corelib/kernel/qwinregistry.cpp",
             "src/corelib/plugin/qsystemlibrary.cpp",
         ],
         "//conditions:default": [],

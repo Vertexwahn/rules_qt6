@@ -355,6 +355,11 @@ DELTAS = {
             "src/runtimerender/rendererimpl/qssgrenderdata.cpp",
         ],
     },
+    "qtserialbus": {
+        "remove": [
+            "src/serialbus/qcanbusframe.h",
+        ],
+    },
     "qtsvg": {
         "remove": [
             "src/svg/css/qsvgcsshandler.cpp",
