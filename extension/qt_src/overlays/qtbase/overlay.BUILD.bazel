@@ -788,6 +788,13 @@ cc_binary(
         "src/tools/moc/token.cpp",
     ],
     copts = common_copts + ["-std=gnu++20"],
+    # In Qt 6.11+, moc/generator.cpp and bootstrap/qcborstreamwriter.cpp both
+    # include tinycbor's cborencoder.c; on Windows COFF both emit external
+    # cbor_encode_* symbols.
+    linkopts = select({
+        "@platforms//os:windows": ["-Wl,--allow-multiple-definition"],
+        "//conditions:default": [],
+    }),
     linkstatic = True,
     deps = [
         ":bootstrap",

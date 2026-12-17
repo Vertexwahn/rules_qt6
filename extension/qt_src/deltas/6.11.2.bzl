@@ -116,6 +116,16 @@ DELTAS = {
             ],
         },
     },
+    "qtgraphs": {
+        "append": ["shaders2d.bazel"],
+        "drop": [
+            "graphsshaders2D_qrc",
+            "graphsshaders2D_res",
+        ],
+        "replace": {
+            '"qt_rcc_internal",': '"qt_qsb",\n    "qt_rcc_internal",',
+        },
+    },
     "qtmultimedia": {
         "remove": [
             "src/multimedia/windows/qcominitializer.cpp",

@@ -185,6 +185,7 @@ DELTAS = {
         },
         "remove": [
             ":qmlformat_lib",
+            ":qmlformat_sync_headers",
             ":qquickvectorimagehelpersplugin",
             ":quickvectorimagehelpers",
             ":quickvectorimagehelpers_shared",

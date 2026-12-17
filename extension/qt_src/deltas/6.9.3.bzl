@@ -317,6 +317,13 @@ DELTAS = {
         },
         "remove": [
             ":BundledTLSF",
+            ":license_dr_libs",
+            ":license_signalsmith_stretch",
+            ":multimedia_win_initguid_moc_lib",
+            "src/3rdparty/dr_libs",
+            "src/3rdparty/dr_libs/*.h",
+            "src/3rdparty/signalsmith-stretch",
+            "src/3rdparty/signalsmith-stretch/**/*.h",
             "src/multimedia/audio/qaudio_dr_wav.cpp",
             "src/multimedia/audio/qmemory_resource_tlsf.cpp",
             "src/multimedia/audio/qrtaudioengine.cpp",
