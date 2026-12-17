@@ -296,20 +296,21 @@ DELTAS = {
             "multimedia_win_initguid_moc_lib",
         ],
         "add": {
-            "src/multimedia/audio/qaudiodecoder.cpp": [
-                "src/multimedia/audio/qsamplecache_p.cpp",
-            ],
-            "src/multimedia/audio/qaudiobuffer.h": [
+            "src/multimedia/audio/qaudiosystem_p.h": [
                 "src/multimedia/audio/qsamplecache_p.h",
             ],
             "src/multimedia/platform/qplatformmediaintegration.cpp": [
                 "src/multimedia/audio/qsoundeffect.cpp",
             ],
-            "src/multimedia/audio/qaudioformat.h": [
-                "src/multimedia/darwin/qdarwinaudiosink_p.h",
-                "src/multimedia/darwin/qdarwinaudiosource_p.h",
+            "src/multimedia/pulseaudio/qpulseaudio_contextmanager_p.h": [
                 "src/multimedia/pulseaudio/qpulseaudiosink_p.h",
                 "src/multimedia/pulseaudio/qpulseaudiosource_p.h",
+            ],
+            "src/multimedia/audio/qautoresetevent_kqueue_p.h": [
+                "src/multimedia/darwin/qdarwinaudiosink_p.h",
+                "src/multimedia/darwin/qdarwinaudiosource_p.h",
+            ],
+            "src/multimedia/audio/qautoresetevent_win32_p.h": [
                 "src/multimedia/windows/qwindowsaudiosink_p.h",
                 "src/multimedia/windows/qwindowsaudiosource_p.h",
             ],

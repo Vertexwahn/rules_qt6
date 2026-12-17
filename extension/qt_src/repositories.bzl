@@ -237,7 +237,11 @@ def _generate_hub_subpackages(rctx):
         if len(parts) >= 2:
             snippets_by_key[parts[-2] + "/" + parts[-1]] = label
 
+    qt_minor = int(rctx.attr.version.split(".")[1])
     for comp, overlay_label in zip(rctx.attr.hub_components, rctx.attr.hub_overlays):
+        if comp == "qtwayland" and qt_minor < 10:
+            rctx.file(comp + "/BUILD.bazel", "# qtwayland requires Qt >= 6.10\n", executable = False)
+            continue
         comp_deltas = hub_deltas.get(comp, {})
         base_text = rctx.read(overlay_label)
         targets = _extract_hub_targets(base_text, comp_deltas.get("drop", []))
