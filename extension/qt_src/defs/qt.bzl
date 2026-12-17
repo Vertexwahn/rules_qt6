@@ -479,13 +479,14 @@ _QPA_PLATFORM_CONFIG = {
             Label("@qtbase//:xcb"),
             Label("@qtbase//:qxcb_glx_integration"),
             Label("@qtbase//:qxcb_egl_integration"),
+        ] + ([
             Label("@qtbase//:qwayland"),
             Label("@qtbase//:qwayland_xdg_shell_integration_plugin"),
             Label("@qtbase//:qwayland_wl_shell_integration_plugin"),
             Label("@qtbase//:qwayland_bradient_decoration_plugin"),
             Label("@qtbase//:qwayland_egl_client_buffer_plugin"),
-        ],
-        "env": {"QT_QPA_PLATFORM": "xcb;wayland;offscreen"},
+        ] if QT_VERSION_MINOR >= 10 else []),
+        "env": {"QT_QPA_PLATFORM": "xcb;wayland;offscreen" if QT_VERSION_MINOR >= 10 else "xcb;offscreen"},
     },
     Label("@platforms//os:macos"): {
         "plugins": [Label("@qtbase//:cocoa")],

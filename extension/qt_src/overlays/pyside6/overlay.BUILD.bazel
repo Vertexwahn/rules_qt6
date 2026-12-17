@@ -6,6 +6,7 @@ load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
 load("@rules_license//rules:license.bzl", "license")
 load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_binary.bzl", "py_binary")
+load("@shiboken6//:wheel.bzl", "pyside_wheel", "wheel_platform_tag")
 load(":pyside.bzl", "BUILT_MODULES", "GUI_PLUGINS_LINUX", "PYSIDE6", "pyside_modules", "pyside_pyi")
 
 package(
@@ -369,4 +370,15 @@ py_library(
     ],
     imports = ["."],
     deps = [":PySide6"],
+)
+
+pyside_wheel(
+    name = "wheel",
+    dist_name = "PySide6",
+    exclude_packages = ["shiboken6"],
+    package = ":PySide6",
+    package_name = "PySide6",
+    platform_tag = wheel_platform_tag(),
+    requires_dist = ["shiboken6==" + QT_VERSION],
+    version = QT_VERSION,
 )

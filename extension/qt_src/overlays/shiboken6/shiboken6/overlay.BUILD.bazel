@@ -4,6 +4,7 @@
 load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
 load("@rules_python//python:py_library.bzl", "py_library")
 load("//:shiboken.bzl", "shiboken_module")
+load("//:wheel.bzl", "pyside_wheel", "wheel_platform_tag")
 
 package(
     default_applicable_licenses = ["//:license"],
@@ -56,4 +57,13 @@ py_library(
     ],
     data = [":Shiboken"],
     imports = [".."],
+)
+
+pyside_wheel(
+    name = "wheel",
+    dist_name = "shiboken6",
+    package = ":shiboken6",
+    package_name = "shiboken6",
+    platform_tag = wheel_platform_tag(),
+    version = QT_VERSION,
 )

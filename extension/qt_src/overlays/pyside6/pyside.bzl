@@ -4,7 +4,7 @@ Used from the root package of @pyside6, where all upstream sources live; the
 Python package itself is assembled under `PySide6/` in the output tree.
 """
 
-load("//:version.bzl", "QT_VERSION")
+load("//:version.bzl", "QT_VERSION", "QT_VERSION_MINOR")
 load("@qt//:qt.bzl", "qt_cc_library", "qt_shared_libs")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@shiboken6//:shiboken.bzl", "shiboken_module")
@@ -180,15 +180,16 @@ QUICK3D_PLUGINS = ["@qtquick3d//:" + p for p in [
 
 GUI_PLUGINS_LINUX = [
     "@qtbase//:glvnd_stubs",
+    "@qtbase//:qxcb_egl_integration",
+    "@qtbase//:qxcb_glx_integration",
+    "@qtbase//:xcb",
+] + ([
     "@qtbase//:qwayland",
     "@qtbase//:qwayland_bradient_decoration_plugin",
     "@qtbase//:qwayland_egl_client_buffer_plugin",
     "@qtbase//:qwayland_wl_shell_integration_plugin",
     "@qtbase//:qwayland_xdg_shell_integration_plugin",
-    "@qtbase//:qxcb_egl_integration",
-    "@qtbase//:qxcb_glx_integration",
-    "@qtbase//:xcb",
-]
+] if QT_VERSION_MINOR >= 10 else [])
 
 # PYTHONPATH for child interpreters that tests start, relative to a test's
 # working directory (the main repository's runfiles root): the repositories
