@@ -299,9 +299,6 @@ DELTAS = {
             "src/multimedia/audio/qaudiosystem_p.h": [
                 "src/multimedia/audio/qsamplecache_p.h",
             ],
-            "src/multimedia/platform/qplatformmediaintegration.cpp": [
-                "src/multimedia/audio/qsoundeffect.cpp",
-            ],
             "src/multimedia/pulseaudio/qpulseaudio_contextmanager_p.h": [
                 "src/multimedia/pulseaudio/qpulseaudiosink_p.h",
                 "src/multimedia/pulseaudio/qpulseaudiosource_p.h",
