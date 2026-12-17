@@ -40,7 +40,7 @@ def _apply_deltas(rctx, files, deltas):
     anchors = [anchor for by_attribute in add.values() for anchor, _ in by_attribute.values()]
     matches = {key: 0 for key in list(remove) + list(rename) + anchors + list(lines)}
     for target in files:
-        content = rctx.read(target)
+        content = rctx.read(target).replace("\r\n", "\n")
         result = []
         changed = False
         attribute = ""
@@ -91,7 +91,7 @@ def _drop_and_append(rctx, deltas, append):
     append = deltas.get("append", []) if append else []
     if not drop and not append:
         return
-    lines = rctx.read("BUILD.bazel").split("\n")
+    lines = rctx.read("BUILD.bazel").replace("\r\n", "\n").split("\n")
     names = {'    name = "{}",'.format(target): target for target in drop}
     dropped = {}
     result = []
