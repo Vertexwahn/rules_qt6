@@ -474,7 +474,6 @@ DELTAS = {
     },
     "qtgrpc": {
         "remove": [
-            "src/grpc/qgrpccommonoptions.cpp",
             "src/grpcquick/qtgrpcquicklogging.cpp",
         ],
     },

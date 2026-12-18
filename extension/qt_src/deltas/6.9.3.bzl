@@ -212,11 +212,6 @@ DELTAS = {
             "src/graphs3d/utils/qgraphs3dlogging.cpp",
         ],
     },
-    "qtgrpc": {
-        "remove": [
-            "src/grpc/qgrpccommonoptions.cpp",
-        ],
-    },
     "qthttpserver": {
         "remove": [
             "src/httpserver/qhttpserverparser.cpp",
