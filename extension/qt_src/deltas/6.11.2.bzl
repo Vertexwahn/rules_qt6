@@ -112,6 +112,12 @@ DELTAS = {
             "src/qmldebug/qv4debugclient_p.h": [
                 "src/qmldebug/qqmlprofilerqtdwriter_p.h",
             ],
+            "src/qmlls/qlanguageserver_p.h": [
+                "src/qmlls/qprocessscheduler_p.h",
+            ],
+            "src/qmlls/qqmlcodemodel_p.h": [
+                "src/qmlls/qqmlcodemodelmanager_p.h",
+            ],
         },
         "lines": {
             'name = "quickcontrols2",': [

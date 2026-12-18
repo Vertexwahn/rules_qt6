@@ -157,6 +157,7 @@ DELTAS = {
             "qmlformat_depends_h",
             "qmlformat_sync_headers",
             "qmlformat_lib",
+            "rectangularshadow_shaders1",
         ],
         "replace": {
             'moc_srcs = ["src/qmlls/qmllsmain.cpp"],': "",
@@ -176,6 +177,10 @@ DELTAS = {
             "src/qml/common/qqmlsignalnames.cpp": [
                 "src/qml/common/qqmltranslation.cpp",
             ],
+            "src/qmldom/qqmldomfilewriter_p.h": [
+                "src/qmldom/qqmldomattachedinfo_p.h",
+                "src/qmldom/qqmldomfilelocations_p.h",
+            ],
             "src/quickcontrols/basic/qquickbasictheme.cpp": [
                 "src/quickcontrols/basic/qquickbasicstyle.cpp",
             ],
@@ -189,6 +194,7 @@ DELTAS = {
             ":qquickvectorimagehelpersplugin",
             ":quickvectorimagehelpers",
             ":quickvectorimagehelpers_shared",
+            ":rectangularshadow_shaders1",
             "src/3rdparty/yoga/LICENSE",
             "src/3rdparty/yoga/**/*.h",
             "src/3rdparty/yoga/Utils.cpp",
@@ -434,7 +440,7 @@ DELTAS = {
     },
     "qttools": {
         "add": {
-            "moc_hdrs:src/linguist/linguist/finddialog.h": [
+            "src/linguist/linguist/finddialog.h": [
                 "src/linguist/linguist/formpreviewview.h",
             ],
             "src/linguist/linguist/finddialog.cpp": [

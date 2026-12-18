@@ -369,7 +369,7 @@ DELTAS = {
     },
     "qttools": {
         "add": {
-            "moc_hdrs:src/linguist/linguist/finddialog.h": [
+            "src/linguist/linguist/finddialog.h": [
                 "src/linguist/linguist/formpreviewview.h",
             ],
             "src/linguist/linguist/finddialog.cpp": [
