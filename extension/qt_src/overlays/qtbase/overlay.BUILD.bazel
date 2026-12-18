@@ -2411,7 +2411,6 @@ qt_static_plugin(
         "QT_CORE_LIB",
         "QT_LINKED_OPENSSL",
         "QT_NETWORK_LIB",
-        "QT_NO_CAST_FROM_ASCII",
         "QT_NO_CAST_TO_ASCII",
         "QT_NO_DEBUG",
         "QT_NO_FOREACH",
@@ -6858,6 +6857,7 @@ qt_static_plugin(
         "QT_NETWORK_LIB",
         "QT_NO_DEBUG",
         "QT_PLUGIN",
+        "QT_USE_QSTRINGBUILDER",
     ],
     moc_hdrs = [
         "src/plugins/tracing/qctflib_p.h",
