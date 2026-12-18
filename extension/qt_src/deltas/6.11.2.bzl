@@ -201,6 +201,11 @@ DELTAS = {
         },
     },
     "qtvirtualkeyboard": {
+        "lines": {
+            '"QT_VIRTUALKEYBOARD_DESKTOP",': [
+                '        "QT_VIRTUALKEYBOARD_DEFAULT_LAYOUTS_DIR=\\\\\\"qrc:/qt-project.org/imports/QtQuick/VirtualKeyboard/Layouts\\\\\\"",',
+            ],
+        },
         "rename": {
             "src/plugins/hangul/hangul_p.h": "src/plugins/hangul/hangul.h",
             "src/plugins/hangul/hangulinputmethod_p.h": "src/plugins/hangul/hangulinputmethod.h",
@@ -209,6 +214,13 @@ DELTAS = {
             "src/plugins/pinyin/pinyininputmethod_p.h": "src/plugins/pinyin/pinyininputmethod.h",
             "src/plugins/tcime/tcinputmethod_p.h": "src/plugins/tcime/tcinputmethod.h",
             "src/plugins/thai/thaiinputmethod_p.h": "src/plugins/thai/thaiinputmethod.h",
+        },
+    },
+    "qtwayland": {
+        "add": {
+            "srcs:src/imports/texture-sharing-extension/plugin.cpp": [
+                "src/imports/texture-sharing-extension/plugin_p.h",
+            ],
         },
     },
     "qtwebchannel": {

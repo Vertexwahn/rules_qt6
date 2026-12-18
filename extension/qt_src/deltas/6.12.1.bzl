@@ -438,6 +438,7 @@ DELTAS = {
         "replace": {
             '"src/multimedia/darwin/*.h",': '"src/multimedia/coreaudio/*.h",\n    "src/multimedia/darwin/*.h",\n    "src/multimedia/support/*.h",',
             'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
+            'srcs = ["src/multimedia/windows/qwindows_wasapi_warmup_client.cpp"],': 'srcs = ["src/multimedia/windows/qwindows_wasapi_warmup_client.cpp", "src/multimedia/windows/qwindowsaudiodevices.cpp"],',
         },
         "lines": {
             "#define QT_FEATURE_mmrenderer -1": [

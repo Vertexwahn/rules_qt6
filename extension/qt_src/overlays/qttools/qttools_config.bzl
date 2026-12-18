@@ -27,6 +27,7 @@ def declare_qttools_config_targets():
 #define QT_FEATURE_assistant 1
 #define QT_FEATURE_clang 1
 #define QT_FEATURE_clang_rtti 1
+#define QT_FEATURE_clangcpp -1
 #define QT_FEATURE_qdoc 1
 #define QT_FEATURE_designer 1
 #define QT_FEATURE_distancefieldgenerator 1

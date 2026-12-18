@@ -1222,6 +1222,7 @@ qt_write_file(
     out = "D3d11.h",
     content = "#include_next <d3d11.h>\n",
     tags = ["manual"],
+    target_compatible_with = ["@platforms//:incompatible"] if _HOST_IS_CASE_INSENSITIVE else [],
 )
 
 _WIN_D3D11_SHIM_HDRS = [] if _HOST_IS_CASE_INSENSITIVE else [":win_d3d11_h"]

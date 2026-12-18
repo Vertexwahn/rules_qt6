@@ -159,6 +159,9 @@ _VERSION_PATCHES = {
     "6.9.3": {
         "shiboken6": ["6.8.3/deterministic_output.patch"],
     },
+    "6.12.1": {
+        "qtbase": ["6.12.1/no_screencapturekit.patch"],
+    },
 }
 
 _compile = tag_class(

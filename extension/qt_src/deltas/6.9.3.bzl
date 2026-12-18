@@ -124,6 +124,9 @@ DELTAS = {
             "src/qml/common/qqmlsignalnames.cpp": [
                 "src/qml/common/qqmltranslation.cpp",
             ],
+            "src/qmldom/qqmldomfilewriter_p.h": [
+                "src/qmldom/qqmldomfilelocations_p.h",
+            ],
             "src/quickcontrols/basic/qquickbasictheme.cpp": [
                 "src/quickcontrols/basic/qquickbasicstyle.cpp",
             ],
@@ -287,8 +290,6 @@ DELTAS = {
             "license_signalsmith_stretch",
             "license_tlsf",
             "BundledTLSF",
-            "multimedia_win_initguid_moc",
-            "multimedia_win_initguid_moc_lib",
         ],
         "add": {
             "src/multimedia/audio/qaudiosystem_p.h": [
@@ -311,7 +312,6 @@ DELTAS = {
             ":BundledTLSF",
             ":license_dr_libs",
             ":license_signalsmith_stretch",
-            ":multimedia_win_initguid_moc_lib",
             "src/3rdparty/dr_libs",
             "src/3rdparty/dr_libs/*.h",
             "src/3rdparty/signalsmith-stretch",

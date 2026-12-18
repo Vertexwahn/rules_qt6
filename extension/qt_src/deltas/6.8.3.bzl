@@ -458,6 +458,7 @@ DELTAS = {
     },
     "qtgraphs": {
         "remove": [
+            "SplineMaterial",
             "src/graphs3d/data/qspline3dseries.cpp",
             "src/graphs3d/data/qspline3dseries.h",
             "src/graphs3d/qml/qquickgraphsbarsnode.cpp",
