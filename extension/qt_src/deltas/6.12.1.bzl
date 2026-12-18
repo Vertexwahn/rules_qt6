@@ -437,6 +437,7 @@ DELTAS = {
         },
         "replace": {
             '"src/multimedia/darwin/*.h",': '"src/multimedia/coreaudio/*.h",\n    "src/multimedia/darwin/*.h",\n    "src/multimedia/support/*.h",',
+            'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
         },
         "lines": {
             "#define QT_FEATURE_mmrenderer -1": [
@@ -446,9 +447,6 @@ DELTAS = {
                 "#define QT_FEATURE_ohaudio -1",
                 "#define QT_FEATURE_pipewire_symbolloader -1",
             ],
-        },
-        "replace": {
-            'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
         },
     },
     "qtquick3d": {
