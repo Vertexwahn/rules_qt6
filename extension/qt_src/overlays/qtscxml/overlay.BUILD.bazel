@@ -9,7 +9,7 @@ load(
     "qt_plugin",
     "qt_qml_module",
 )
-load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_license//rules:license.bzl", "license")
 
 package(
@@ -148,6 +148,14 @@ qt_generate_qrc(
     strip_prefix = "tools/qscxmlc",
 )
 
+cc_library(
+    name = "qscxmlc_sha1",
+    textual_hdrs = glob(
+        ["src/3rdparty/sha1/*"],
+        allow_empty = True,
+    ),
+)
+
 cc_binary(
     name = "qscxmlc",
     srcs = [
@@ -185,6 +193,7 @@ cc_binary(
         "QT_NO_CAST_TO_ASCII",
     ],
     deps = [
+        ":qscxmlc_sha1",
         ":scxml_export",
         ":scxml_headers",
         ":scxmlglobal_headers",

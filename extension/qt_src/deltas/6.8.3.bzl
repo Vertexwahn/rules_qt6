@@ -337,6 +337,7 @@ DELTAS = {
         ],
         "replace": {
             ' + moc_out_copts("multimedia_win_initguid_moc")': "",
+            'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
         },
         "rename": {
             "src/plugins/multimedia/ffmpeg/darwin/qavfcamera.mm": "src/plugins/multimedia/ffmpeg/qavfcamera.mm",
@@ -510,6 +511,9 @@ DELTAS = {
         "remove": [
             "src/opcua/client/qopcuanodeidsmetaobject.cpp",
         ],
+        "replace": {
+            '    textual_hdrs = ["src/opcua/client/qopcuanodeidsmetaobject.cpp"],': "",
+        },
     },
     "qtquick3d": {
         "drop": [

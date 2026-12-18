@@ -9215,18 +9215,27 @@ cc_binary(
     ],
 )
 
-cc_binary(
-    name = "qmlls",
+qt_internal_library(
+    name = "qmlls_main",
     srcs = ["tools/qmlls/qmllanguageservertool.cpp"],
     applicable_licenses = [":license_gpl3_except"],
     copts = common_copts,
+    create_shared = False,
     cxxopts = ["-std=gnu++20"],
     local_defines = common_local_defines,
+    moc_srcs = ["tools/qmlls/qmllanguageservertool.cpp"] if QT_VERSION_MINOR < 10 else [],
     deps = [
         ":qmlls_lib",
         ":qmllsquickplugin",
         "@qtbase//:core",
     ],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "qmlls",
+    applicable_licenses = [":license_gpl3_except"],
+    deps = [":qmlls_main"],
 )
 
 cc_binary(

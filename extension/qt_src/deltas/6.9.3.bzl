@@ -333,6 +333,9 @@ DELTAS = {
             "src/plugins/multimedia/ffmpeg/darwin/qcvimagevideobuffer.cpp",
             "src/plugins/multimedia/ffmpeg/darwin/qffmpeghwaccel_videotoolbox.mm",
         ],
+        "replace": {
+            'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
+        },
     },
     "qtquick3d": {
         "drop": [
@@ -340,8 +343,10 @@ DELTAS = {
             "lightmapviewer_assets",
             "lightmapviewer_lib",
             "lightmapviewer",
+            "res_shaders_compute",
         ],
         "remove": [
+            ":res_shaders_compute",
             "src/helpers/capsulegeometry.cpp",
             "src/helpers/capsulegeometry_p.h",
             "src/runtimerender/graphobjects/qssgrenderroot.cpp",

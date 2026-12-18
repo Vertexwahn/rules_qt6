@@ -109,6 +109,9 @@ DELTAS = {
             "src/quicknativestyle/items/qquickstyleitemdial.cpp": [
                 "src/quicknativestyle/items/qquickstyleitemdoublespinbox.cpp",
             ],
+            "src/qmldebug/qv4debugclient_p.h": [
+                "src/qmldebug/qqmlprofilerqtdwriter_p.h",
+            ],
         },
         "lines": {
             'name = "quickcontrols2",': [
