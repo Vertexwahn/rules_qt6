@@ -625,21 +625,7 @@ qt_sync_headers(
 
 qt_internal_library(
     name = "grpc",
-    srcs = [
-        "src/grpc/qabstractgrpcchannel.cpp",
-        "src/grpc/qgrpccalloptions.cpp",
-        "src/grpc/qgrpccallreply.cpp",
-        "src/grpc/qgrpcchanneloptions.cpp",
-        "src/grpc/qgrpcclientbase.cpp",
-        "src/grpc/qgrpccommonoptions.cpp",
-        "src/grpc/qgrpchttp2channel.cpp",
-        "src/grpc/qgrpcoperation.cpp",
-        "src/grpc/qgrpcoperationcontext.cpp",
-        "src/grpc/qgrpcserializationformat.cpp",
-        "src/grpc/qgrpcstatus.cpp",
-        "src/grpc/qgrpcstream.cpp",
-        "src/grpc/qtgrpclogging.cpp",
-    ],
+    srcs = glob(["src/grpc/*.cpp"]),
     hdrs = glob(["src/grpc/*.h"]) + [":grpc_sync_headers"],
     copts = common_copts + ["-std=gnu++20"],
     defines = ["QT_GRPC_LIB"],

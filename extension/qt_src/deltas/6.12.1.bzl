@@ -447,6 +447,9 @@ DELTAS = {
                 "#define QT_FEATURE_pipewire_symbolloader -1",
             ],
         },
+        "replace": {
+            'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
+        },
     },
     "qtquick3d": {
         "add": {

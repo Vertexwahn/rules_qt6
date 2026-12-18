@@ -1385,7 +1385,8 @@ qt_internal_library(
     }),
     cxxopts = ["-std=gnu++20"] + select({
         # Qt 6.12's qthread_win.cpp uses QSpan without including qspan.h (relies on PCH).
-        "@platforms//os:windows": ["-include", "QtCore/qspan.h"],
+        # Define _CRT_RAND_S before the forced include so stdlib.h declares rand_s() for qrandom.cpp.
+        "@platforms//os:windows": ["-D_CRT_RAND_S", "-include", "QtCore/qspan.h"],
         "//conditions:default": [],
     }),
     defines = common_defines + ["QT_CORE_LIB"],

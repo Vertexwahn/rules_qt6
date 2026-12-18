@@ -153,6 +153,7 @@ _PATCHES = {
 _VERSION_PATCHES = {
     "6.8.3": {
         "qtdeclarative": ["6.8.3/qsgcurvefillnode_include.patch"],
+        "qtgrpc": ["6.8.3/protobuf_30_compat.patch"],
         "shiboken6": ["6.8.3/deterministic_output.patch"],
     },
     "6.9.3": {

@@ -133,6 +133,9 @@ DELTAS = {
         "remove": [
             "src/multimedia/windows/qcominitializer.cpp",
         ],
+        "replace": {
+            'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
+        },
     },
     "qtquick3d": {
         "remove": [
@@ -142,6 +145,9 @@ DELTAS = {
             "tools/materialeditor/resourceserver.cpp",
             "tools/materialeditor/resourceserver.h",
         ],
+        "replace": {
+            "in _PARTICLE_SHADER_TARGETS": "in []",
+        },
     },
     "qtsvg": {
         "rename": {
