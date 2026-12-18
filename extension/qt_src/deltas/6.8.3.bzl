@@ -471,6 +471,10 @@ DELTAS = {
             "src/graphs3d/qml/qquickgraphssurfacenode_p.h",
             "src/graphs3d/utils/qgraphs3dlogging.cpp",
         ],
+        "replace": {
+            '    ("spline.vert", "splinevert"),': "",
+            '    ("spline.frag", "splinefrag"),': "",
+        },
     },
     "qtgrpc": {
         "remove": [
