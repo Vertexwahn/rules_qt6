@@ -166,6 +166,10 @@ _VERSION_PATCHES = {
             "6.12.1/no_screencapturekit.patch",
             "6.12.1/windows_guid_null.patch",
         ],
+        "qtopcua": [
+            "provider_plugin_ownership.patch",
+            "6.12.1/win_arm64_varargs_ua_string.patch",
+        ],
     },
 }
 

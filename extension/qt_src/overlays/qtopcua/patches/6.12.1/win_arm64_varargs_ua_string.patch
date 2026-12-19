@@ -1,0 +1,38 @@
+--- a/src/3rdparty/open62541/open62541.c
++++ b/src/3rdparty/open62541/open62541.c
+@@ -95082,10 +95082,13 @@
+                         &tokenPolicyUri)) {
+         if(logPrefix) {
+             UA_LOG_INFO(client->config.logging, UA_LOGCATEGORY_CLIENT,
+-                        "%s: UserTokenPolicy %S rejected -- uses SecurityPolicy %S, "
+-                        "but the client configuration requires SecurityPolicy %S",
+-                        logPrefix, utp->policyId,
+-                        tokenPolicyUri, client->config.authSecurityPolicyUri);
++                        "%s: UserTokenPolicy %.*s rejected -- uses SecurityPolicy %.*s, "
++                        "but the client configuration requires SecurityPolicy %.*s",
++                        logPrefix,
++                        (int)utp->policyId.length, (const char *)utp->policyId.data,
++                        (int)tokenPolicyUri.length, (const char *)tokenPolicyUri.data,
++                        (int)client->config.authSecurityPolicyUri.length,
++                        (const char *)client->config.authSecurityPolicyUri.data);
+         }
+         return false;
+     }
+@@ -95276,11 +95279,13 @@
+     if(utp) {
+         UA_LOG_INFO(client->config.logging, UA_LOGCATEGORY_CLIENT,
+                     "Endpoint %u selected with SecurityMode "
+-                    "%s, SecurityPolicy %S and UserTokenPolicy %S",
+-                    bestEndpointIndex,
++                    "%s, SecurityPolicy %.*s and UserTokenPolicy %.*s",
++                    (unsigned)bestEndpointIndex,
+                     securityModeNames[client->endpoint.securityMode],
+-                    client->endpoint.securityPolicyUri,
+-                    utp->policyId);
++                    (int)client->endpoint.securityPolicyUri.length,
++                    (const char *)client->endpoint.securityPolicyUri.data,
++                    (int)utp->policyId.length,
++                    (const char *)utp->policyId.data);
+     } else {
+         UA_LOG_INFO(client->config.logging, UA_LOGCATEGORY_CLIENT,
+                     "Endpoint %u selected with SecurityMode "
