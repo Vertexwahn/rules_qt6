@@ -3424,6 +3424,13 @@ cc_binary(
     name = "materialeditor",
     srcs = ["tools/materialeditor/main.cpp"],
     copts = common_copts,
+    dynamic_deps = [
+        "@qtbase//:core_shared",
+        "@qtbase//:gui_shared",
+        "@qtbase//:network_shared",
+        "@qtdeclarative//:qml_shared",
+        "@qtdeclarative//:quick_shared",
+    ],
     includes = ["tools/materialeditor"],
     local_defines = common_local_defines + [
         "QT_GUI_LIB",

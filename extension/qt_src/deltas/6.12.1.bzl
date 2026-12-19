@@ -17,6 +17,17 @@ DELTAS = {
             ],
             "src/corelib/io/qfilesystemwatcher_fsevents.mm": [
                 "src/corelib/io/qrandomaccessasyncfile_darwin.mm",
+                "src/corelib/platform/darwin/qdarwinsecurityscopedfileengine.mm",
+            ],
+            "src/gui/platform/darwin/qappleiconengine.mm": [
+                "src/gui/platform/darwin/qapplefileiconengine.mm",
+            ],
+            "src/corelib/kernel/qwinregistry.cpp": [
+                "src/corelib/platform/windows/quniquehandle_types_windows.cpp",
+            ],
+            "src/plugins/platforms/windows/qwindowswindow.cpp": [
+                "src/plugins/platforms/windows/qwindowswindowclassdescription.cpp",
+                "src/plugins/platforms/windows/qwindowswindowclassregistry.cpp",
             ],
             "src/corelib/thread/qmutex.cpp": [
                 "src/corelib/thread/qatomicwait.cpp",

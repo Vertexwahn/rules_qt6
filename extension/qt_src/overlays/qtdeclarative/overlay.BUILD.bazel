@@ -937,6 +937,7 @@ qt_internal_library(
     dynamic_deps = [
         ":qml_shared",
         "@qtbase//:core_shared",
+        "@qtbase//:network_shared",
     ],
     includes = masm_includes + ["src/qmlworkerscript"],
     local_defines = common_local_defines + masm_defines + [
@@ -2606,6 +2607,11 @@ qt_internal_library(
         "uri": "QtQuick.Controls.impl",
         "major_version": "6",
         "minor_version": str(QT_VERSION_MINOR),
+        "qml_files": glob(
+            ["src/quickcontrolsimpl/*.qml"],
+            allow_empty = True,
+        ),
+        "qml_strip_prefix": "src/quickcontrolsimpl",
         "foreign_types": [
             ":qml_moc_hdrs",
             ":quick_moc_hdrs",
@@ -2613,7 +2619,23 @@ qt_internal_library(
             "@qtbase//:core_moc_hdrs",
             "@qtbase//:gui_moc_hdrs",
         ],
-        "qmldir_content": "module QtQuick.Controls.impl\nlinktarget Qt6::qtquickcontrols2implplugin\noptional plugin qtquickcontrols2implplugin\nclassname QtQuickControls2ImplPlugin\ntypeinfo plugins.qmltypes\ndepends QtQuick auto\ndepends QtQuick.Templates auto\nprefer :/qt-project.org/imports/QtQuick/Controls/impl/\n",
+        "qmldir_content": (
+            "module QtQuick.Controls.impl\n" +
+            "linktarget Qt6::qtquickcontrols2implplugin\n" +
+            "optional plugin qtquickcontrols2implplugin\n" +
+            "classname QtQuickControls2ImplPlugin\n" +
+            "typeinfo plugins.qmltypes\n" +
+            "depends QtQuick auto\n" +
+            "depends QtQuick.Templates auto\n" +
+            "prefer :/qt-project.org/imports/QtQuick/Controls/impl/\n" +
+            "".join([
+                "{n} 6.11 {n}.qml\n".format(n = f.split("/")[-1][:-4])
+                for f in glob(
+                    ["src/quickcontrolsimpl/*.qml"],
+                    allow_empty = True,
+                )
+            ])
+        ),
     },
     deps = [
         ":qml",
@@ -6063,6 +6085,10 @@ qt_internal_library(
         "@qtbase//:network_shared",
     ],
     includes = ["src/labs/settings"],
+    linkopts = select({
+        "@platforms//os:linux": ["-Wl,-Bsymbolic"],
+        "//conditions:default": [],
+    }),
     local_defines = common_local_defines + [
         "QT_BUILD_LABSSETTINGS_LIB",
         "QT_QMLINTEGRATION_LIB",
@@ -7299,6 +7325,10 @@ qt_internal_library(
         "@qtbase//:network_shared",
     ],
     includes = ["src/core"],
+    linkopts = select({
+        "@platforms//os:linux": ["-Wl,-Bsymbolic"],
+        "//conditions:default": [],
+    }),
     local_defines = common_local_defines + [
         "QT_BUILD_QMLCORE_LIB",
         "QT_QMLINTEGRATION_LIB",
@@ -8520,7 +8550,7 @@ qt_internal_library(
         "plugin_target": "qquickvectorimageplugin",
         "class_name": "QtQuickVectorImagePlugin",
         "default_imports": ["QtQuick.Shapes auto"],
-        "imports": ["QtQuick.VectorImage.Helpers auto"],
+        "imports": ["QtQuick.VectorImage.Helpers auto"] if QT_VERSION_MINOR >= 10 else [],
         "depends": ["QtQuick auto"],
         "foreign_types": [
             ":qml_moc_hdrs",

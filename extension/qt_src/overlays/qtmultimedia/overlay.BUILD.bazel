@@ -1520,7 +1520,6 @@ qt_static_plugin(
         "VideoToolbox",
     ],
     local_defines = _COMMON_DEFINES + [
-        "QT_NO_CAST_FROM_ASCII",
         "QT_NO_CAST_TO_ASCII",
     ],
     moc_hdrs = [

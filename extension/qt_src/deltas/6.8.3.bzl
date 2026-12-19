@@ -179,7 +179,6 @@ DELTAS = {
             ],
             "src/qmldom/qqmldomfilewriter_p.h": [
                 "src/qmldom/qqmldomattachedinfo_p.h",
-                "src/qmldom/qqmldomfilelocations_p.h",
             ],
             "src/quickcontrols/basic/qquickbasictheme.cpp": [
                 "src/quickcontrols/basic/qquickbasicstyle.cpp",
@@ -192,6 +191,7 @@ DELTAS = {
             ":qmlformat_lib",
             ":qmlformat_sync_headers",
             ":qquickvectorimagehelpersplugin",
+            ":qquickvectorimageplugin",
             ":quickvectorimagehelpers",
             ":quickvectorimagehelpers_shared",
             ":rectangularshadow_shaders1",
@@ -247,7 +247,6 @@ DELTAS = {
             "src/qmlmodels/sfpm/sorters/qqmlstringsorter.cpp",
             "src/qmlmodels/sfpm/sorters/qqmlstringsorter_p.h",
             "src/quick/items/qquicksafearea_p.h",
-            "src/quick/scenegraph/qsgcurvefillnode_p.h",
             "src/quick/util/qquickfontinfo_p.h",
             "src/quickcontrols/basic/HorizontalHeaderViewDelegate.qml",
             "src/quickcontrols/basic/SearchField.qml",
@@ -345,6 +344,14 @@ DELTAS = {
             ' + moc_out_copts("multimedia_win_initguid_moc")': "",
             'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
         },
+        "lines": {
+            'name = "multimedia",': [
+                '    moc_srcs = select({"@platforms//os:windows": ["src/multimedia/windows/qwindowsaudiosink.cpp"], "//conditions:default": []}),',
+            ],
+            'name = "spatialaudio",': [
+                '    moc_srcs = ["src/spatialaudio/qaudioengine.cpp"],',
+            ],
+        },
         "rename": {
             "src/plugins/multimedia/ffmpeg/darwin/qavfcamera.mm": "src/plugins/multimedia/ffmpeg/qavfcamera.mm",
             "src/plugins/multimedia/ffmpeg/darwin/qavfcamera_p.h": "src/plugins/multimedia/ffmpeg/qavfcamera_p.h",
@@ -357,6 +364,21 @@ DELTAS = {
             "src/plugins/multimedia/ffmpeg/darwin/qffmpeghwaccel_videotoolbox.mm": "src/plugins/multimedia/ffmpeg/qffmpeghwaccel_videotoolbox.mm",
         },
         "add": {
+            "src/plugins/multimedia/darwin/camera/avfcamera_p.h": [
+                "src/plugins/multimedia/darwin/camera/qavfcamerabase_p.h",
+            ],
+            "src/plugins/multimedia/ffmpeg/*.h": [
+                "src/plugins/multimedia/darwin/**/*.h",
+                "src/plugins/multimedia/windows/*.h",
+            ],
+            "includes:src/plugins/multimedia/ffmpeg": [
+                "src/plugins/multimedia/darwin",
+                "src/plugins/multimedia/darwin/camera",
+                "src/plugins/multimedia/windows",
+            ],
+            "QT_BUILD_FFMPEGMEDIAPLUGINIMPL_LIB": [
+                "QWindowsCamera=QFFmpegWindowsCamera",
+            ],
             "src/multimedia/audio/qaudiosystem.cpp": [
                 "src/multimedia/audio/qaudiostatemachine.cpp",
             ],
@@ -466,6 +488,11 @@ DELTAS = {
         },
     },
     "qtgraphs": {
+        "add": {
+            "src/graphs2d/qabstractseries.h": [
+                "src/graphs2d/qabstractseries_p.h",
+            ],
+        },
         "remove": [
             "SplineMaterial",
             "src/graphs3d/data/qspline3dseries.cpp",

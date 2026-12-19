@@ -17,6 +17,17 @@ DELTAS = {
             ],
             "src/corelib/io/qfilesystemwatcher_fsevents.mm": [
                 "src/corelib/io/qrandomaccessasyncfile_darwin.mm",
+                "src/corelib/platform/darwin/qdarwinsecurityscopedfileengine.mm",
+            ],
+            "src/gui/platform/darwin/qappleiconengine.mm": [
+                "src/gui/platform/darwin/qapplefileiconengine.mm",
+            ],
+            "src/corelib/kernel/qwinregistry.cpp": [
+                "src/corelib/platform/windows/quniquehandle_types_windows.cpp",
+            ],
+            "src/plugins/platforms/windows/qwindowswindow.cpp": [
+                "src/plugins/platforms/windows/qwindowswindowclassdescription.cpp",
+                "src/plugins/platforms/windows/qwindowswindowclassregistry.cpp",
             ],
             "src/corelib/thread/qmutex.cpp": [
                 "src/corelib/thread/qatomicwait.cpp",
@@ -72,6 +83,11 @@ DELTAS = {
                 "#endif",
             ],
             "#endif // QTGUI_CONFIG_P_H": [
+                "#if defined(__APPLE__)",
+                "#define QT_FEATURE_run_opengl_tests -1",
+                "#else",
+                "#define QT_FEATURE_run_opengl_tests 1",
+                "#endif",
                 "#define QT_FEATURE_xdg_desktop_portal_file_transfer -1",
             ],
             "#endif // QTNETWORK_CONFIG_P_H": [
@@ -109,6 +125,9 @@ DELTAS = {
             "src/quicknativestyle/items/qquickstyleitemdial.cpp": [
                 "src/quicknativestyle/items/qquickstyleitemdoublespinbox.cpp",
             ],
+            "src/quicknativestyle/items/qquickstyleitemdial.h": [
+                "src/quicknativestyle/items/qquickstyleitemdoublespinbox.h",
+            ],
             "src/qmldebug/qv4debugclient_p.h": [
                 "src/qmldebug/qqmlprofilerqtdwriter_p.h",
             ],
@@ -129,6 +148,25 @@ DELTAS = {
         },
     },
     "qtgraphs": {
+        "add": {
+            "USE_SPLINEGRAPH": [
+                "USE_CUSTOMGRAPH",
+            ],
+            "src/graphs2d/barchart/qbarseries.cpp": [
+                "src/graphs2d/customchart/qcustomseries.cpp",
+                "src/graphs2d/customchart/qcustomseriesdata.cpp",
+            ],
+            "src/graphs2d/barchart/qbarseries.h": [
+                "src/graphs2d/customchart/qcustomseries.h",
+                "src/graphs2d/customchart/qcustomseriesdata_p.h",
+            ],
+            "src/graphs2d/qsgrenderer/barsrenderer.cpp": [
+                "src/graphs2d/qsgrenderer/customrenderer.cpp",
+            ],
+            "src/graphs2d/qsgrenderer/barsrenderer_p.h": [
+                "src/graphs2d/qsgrenderer/customrenderer_p.h",
+            ],
+        },
         "append": ["shaders2d.bazel"],
         "drop": [
             "graphsshaders2D_qrc",
@@ -137,16 +175,91 @@ DELTAS = {
         "replace": {
             '"qt_rcc_internal",': '"qt_qsb",\n    "qt_rcc_internal",',
         },
+        "lines": {
+            "#define QT_FEATURE_graphs_3d 1": [
+                "#define QT_FEATURE_graphs_2d_custom 1",
+                "#define QT_FEATURE_graphs_2d_high_performance_backend -1",
+                "#define QT_FEATURE_graphs_2d_high_quality_backend 1",
+            ],
+        },
+    },
+    "qtlottie": {
+        "append": ["config.bazel"],
+        "replace": {
+            '"qt_export_header",': '"qt_config_header",\n    "qt_export_header",',
+            'extra_deps = [":lottie_export"],': 'extra_deps = [":lottie_config", ":lottie_export"],\n    extra_private_hdrs = [":lottie_config"],',
+        },
     },
     "qtmultimedia": {
+        "add": {
+            "src/plugins/multimedia/ffmpeg/darwin/qavfsamplebufferdelegate.mm": [
+                "src/plugins/multimedia/ffmpeg/darwin/qffmpegdarwinhwframehelpers.mm",
+            ],
+            "src/spatialaudio/qaudioengine.cpp": [
+                "src/spatialaudio/qaudioengine_threaded.cpp",
+            ],
+        },
         "remove": [
             "src/multimedia/windows/qcominitializer.cpp",
         ],
         "replace": {
             'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
+            'srcs = ["src/multimedia/windows/qwindows_wasapi_warmup_client.cpp"],': 'srcs = ["src/multimedia/windows/qwindows_wasapi_warmup_client.cpp", "src/multimedia/windows/qwindowsaudiodevices.cpp"],',
         },
     },
     "qtquick3d": {
+        "add": {
+            "hdrs:tools/lightmapviewer/lightmapviewerhelpers.h": [
+                "tools/lightmapviewer/lightmapmesh.h",
+            ],
+            "moc_hdrs:tools/lightmapviewer/lightmapfile.h": [
+                "tools/lightmapviewer/lightmapmesh.h",
+            ],
+            "src/helpers/qquick3dtexturedatafrontend.cpp": [
+                "src/helpers/qquick3drenderoutputprovider.cpp",
+                "src/helpers/qquick3dsimplequadrenderpass.cpp",
+            ],
+            "src/helpers/qquick3dtexturedatafrontend_p.h": [
+                "src/helpers/qquick3drenderoutputprovider_p.h",
+                "src/helpers/qquick3dsimplequadrenderpass_p.h",
+            ],
+            "src/quick3d/extensions/qquick3dextensionhelpers.cpp": [
+                "src/quick3d/extensions/qquick3dtextureproviderextension.cpp",
+            ],
+            "src/quick3d/extensions/qquick3drenderextensions.h": [
+                "src/quick3d/extensions/qquick3dtextureproviderextension.h",
+            ],
+            "src/quick3d/qquick3dlightmapbaker.cpp": [
+                "src/quick3d/qquick3dcontentlayer.cpp",
+            ],
+            "src/quick3d/qquick3dlightmapbaker_p.h": [
+                "src/quick3d/qquick3dcontentlayer_p.h",
+            ],
+            "src/quick3d/qquick3dreflectionprobe.cpp": [
+                "src/quick3d/qquick3drenderpass.cpp",
+            ],
+            "src/quick3d/qquick3dreflectionprobe_p.h": [
+                "src/quick3d/qquick3drenderpass_p.h",
+            ],
+            "src/quick3dparticles/qquick3dparticlelineparticle.cpp": [
+                "src/quick3dparticles/qquick3dparticlesceneshape.cpp",
+            ],
+            "src/quick3dparticles/qquick3dparticlelineparticle_p.h": [
+                "src/quick3dparticles/qquick3dparticlesceneshape_p.h",
+            ],
+            "src/runtimerender/graphobjects/qssgrenderroot.cpp": [
+                "src/runtimerender/graphobjects/qssgrenderuserpass.cpp",
+            ],
+            "src/runtimerender/qssgdebugdrawsystem.cpp": [
+                "src/runtimerender/qssguserrenderpassmanager.cpp",
+            ],
+            "src/runtimerender/qssgrenderreflectionmap.cpp": [
+                "src/runtimerender/qssgrendermotionvectormap.cpp",
+            ],
+            "tools/lightmapviewer/lightmapviewerhelpers.cpp": [
+                "tools/lightmapviewer/lightmapmesh.cpp",
+            ],
+        },
         "remove": [
             "tools/materialeditor/message.cpp",
             "tools/materialeditor/resourceclient.cpp",
@@ -159,6 +272,14 @@ DELTAS = {
         },
     },
     "qtsvg": {
+        "add": {
+            "src/svg/animation/qsvgabstractanimation.cpp": [
+                "src/svg/animation/qsvgeasinginterface.cpp",
+            ],
+            "src/svg/css/qsvgcssproperties.cpp": [
+                "src/svg/css/animation/qsvgcsseasing.cpp",
+            ],
+        },
         "rename": {
             "src/svg/qsvgtinydocument.cpp": "src/svg/qsvgdocument.cpp",
         },
@@ -173,6 +294,46 @@ DELTAS = {
             ],
             "src/designer/src/designer/assistantclient.cpp": [
                 "src/shared/helpclient/helpclient.cpp",
+            ],
+            "src/linguist/linguist/globals.h": [
+                "src/linguist/linguist/machinetranslationdialog.h",
+                "src/linguist/shared/auto-translation/machinetranslator.h",
+                "src/linguist/shared/auto-translation/ollama.h",
+                "src/linguist/shared/auto-translation/openaicompatible.h",
+                "src/linguist/shared/auto-translation/translationprotocol.h",
+                "src/linguist/shared/auto-translation/translationsettings.h",
+                "src/linguist/shared/auto-translation/translationutils.h",
+                "src/linguist/shared/validator.h",
+                "src/shared/helpclient/assistantclient.h",
+                "src/shared/helpclient/helpclient.h",
+            ],
+            "src/linguist/linguist": [
+                "src/linguist/shared",
+                "src/shared/helpclient",
+            ],
+            "src/linguist/shared/xmlparser.cpp": [
+                "src/linguist/shared/auto-translation/machinetranslator.cpp",
+                "src/linguist/shared/auto-translation/ollama.cpp",
+                "src/linguist/shared/auto-translation/openaicompatible.cpp",
+                "src/linguist/shared/auto-translation/translationsettings.cpp",
+                "src/linguist/shared/auto-translation/translationutils.cpp",
+                "src/linguist/shared/validator.cpp",
+                "src/shared/helpclient/assistantclient.cpp",
+                "src/shared/helpclient/helpclient.cpp",
+            ],
+            "src/linguist/linguist/translationsettingsdialog.cpp": [
+                "src/linguist/linguist/machinetranslationdialog.cpp",
+            ],
+            "moc_hdrs:src/linguist/linguist/translationsettingsdialog.h": [
+                "src/linguist/linguist/machinetranslationdialog.h",
+                "src/linguist/shared/auto-translation/machinetranslator.h",
+                "src/shared/helpclient/assistantclient.h",
+            ],
+            "src/linguist/linguist/translationsettings.ui": [
+                "src/linguist/linguist/machinetranslationdialog.ui",
+            ],
+            ":linguist_app_ui": [
+                "@qtbase//:network",
             ],
         },
         "append": ["linguist.bazel"],

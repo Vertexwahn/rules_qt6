@@ -203,6 +203,11 @@ DELTAS = {
         ],
     },
     "qtgraphs": {
+        "add": {
+            "src/graphs2d/qabstractseries.h": [
+                "src/graphs2d/qabstractseries_p.h",
+            ],
+        },
         "remove": [
             "src/graphs3d/qml/qquickgraphsbarsnode.cpp",
             "src/graphs3d/qml/qquickgraphsbarsnode_p.h",
@@ -287,7 +292,6 @@ DELTAS = {
     "qtmultimedia": {
         "drop": [
             "license_dr_libs",
-            "license_signalsmith_stretch",
             "license_tlsf",
             "BundledTLSF",
         ],
@@ -307,15 +311,16 @@ DELTAS = {
                 "src/multimedia/windows/qwindowsaudiosink_p.h",
                 "src/multimedia/windows/qwindowsaudiosource_p.h",
             ],
+            "QT_BUILD_FFMPEGMEDIAPLUGINIMPL_LIB": [
+                "QWindowsCamera=QFFmpegWindowsCamera",
+            ],
         },
         "remove": [
             ":BundledTLSF",
             ":license_dr_libs",
-            ":license_signalsmith_stretch",
+            "QT_NO_QPAIR=1",
             "src/3rdparty/dr_libs",
             "src/3rdparty/dr_libs/*.h",
-            "src/3rdparty/signalsmith-stretch",
-            "src/3rdparty/signalsmith-stretch/**/*.h",
             "src/multimedia/audio/qaudio_dr_wav.cpp",
             "src/multimedia/audio/qmemory_resource_tlsf.cpp",
             "src/multimedia/audio/qrtaudioengine.cpp",
@@ -331,8 +336,10 @@ DELTAS = {
             "src/plugins/multimedia/ffmpeg/darwin/qavfstillphotonotifier.cpp",
             "src/plugins/multimedia/ffmpeg/darwin/qavfstillphotonotifier_p.h",
             "src/plugins/multimedia/ffmpeg/darwin/qcvimagevideobuffer.cpp",
-            "src/plugins/multimedia/ffmpeg/darwin/qffmpeghwaccel_videotoolbox.mm",
         ],
+        "rename": {
+            "src/plugins/multimedia/ffmpeg/darwin/qffmpeghwaccel_videotoolbox.mm": "src/plugins/multimedia/ffmpeg/qffmpeghwaccel_videotoolbox.mm",
+        },
         "replace": {
             'copts = common_copts + ["-fobjc-arc"],': "copts = common_copts,",
         },
@@ -361,8 +368,10 @@ DELTAS = {
         ],
     },
     "qtsvg": {
+        "rename": {
+            "src/svg/css/qsvgcsshandler.cpp": "src/svg/qsvgcsshandler.cpp",
+        },
         "remove": [
-            "src/svg/css/qsvgcsshandler.cpp",
             "src/svg/css/qsvgcssproperties.cpp",
             "src/svg/css/qsvgstyleselector.cpp",
         ],
@@ -393,5 +402,15 @@ DELTAS = {
             "src/virtualkeyboard/inputmethod_p_p.h",
             "src/virtualkeyboard/recursivemethodguard_p.h",
         ],
+    },
+    "qtwebview": {
+        "add": {
+            "src/quick/qquickwebview.cpp": [
+                "src/quick/qquickviewcontroller.cpp",
+            ],
+            "src/quick/qquickwebview_p.h": [
+                "src/quick/qquickviewcontroller_p.h",
+            ],
+        },
     },
 }

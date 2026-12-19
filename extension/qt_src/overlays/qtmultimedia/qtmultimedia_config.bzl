@@ -16,8 +16,10 @@ _QTMULTIMEDIA_CONFIG_H = """#define QT_FEATURE_alsa -1
 #define QT_FEATURE_native_android_backend -1
 #if defined(_WIN32)
 #define QT_FEATURE_native_windows_backend 1
+#define QT_FEATURE_wmf 1
 #else
 #define QT_FEATURE_native_windows_backend -1
+#define QT_FEATURE_wmf -1
 #endif
 #if defined(__linux__)
 #define QT_FEATURE_pulseaudio 1
