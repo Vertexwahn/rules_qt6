@@ -4993,6 +4993,7 @@ qt_static_plugin(
         "-ldwmapi",
         "-lgdi32",
         "-limm32",
+        "-lmscms",
         "-lole32",
         "-loleaut32",
         "-lopengl32",

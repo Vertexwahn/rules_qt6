@@ -1,0 +1,10 @@
+--- a/src/multimedia/windows/qwindowsmultimediautils.cpp
++++ b/src/multimedia/windows/qwindowsmultimediautils.cpp
+@@ -8,6 +8,7 @@
+ #include <QtCore/qvarlengtharray.h>
+ #include <QtCore/private/qflatmap_p.h>
+ 
++#include <cguid.h>
+ #include <mfapi.h>
+ #include <mfidl.h>
+ 

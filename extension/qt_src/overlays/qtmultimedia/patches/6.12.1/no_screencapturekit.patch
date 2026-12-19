@@ -1,0 +1,47 @@
+--- a/src/plugins/multimedia/ffmpeg/qffmpegmediaintegration.cpp
++++ b/src/plugins/multimedia/ffmpeg/qffmpegmediaintegration.cpp
+@@ -134,7 +134,7 @@
+ #elif defined(Q_OS_WINDOWS)
+     if (backend == u"dxgi")
+         return new QFFmpegScreenCaptureDxgi;
+-#elif defined(Q_OS_MACOS)
++#elif defined(Q_OS_MACOS) && __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
+     if (backend == u"avf")
+         return QFFmpeg::makeQSckScreenCapture().release();
+ #endif
+@@ -156,7 +156,7 @@
+     if (backend == u"uwp")
+         return new QFFmpegWindowCaptureUwp;
+ #endif
+-#elif defined(Q_OS_MACOS)
++#elif defined(Q_OS_MACOS) && __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
+     if (backend == u"cg")
+         return QFFmpeg::makeQSckWindowCapture().release();
+ #endif
+@@ -261,7 +261,7 @@
+ 
+ #if defined(Q_OS_WINDOWS)
+     return new QFFmpegScreenCaptureDxgi;
+-#elif defined(Q_OS_MACOS) // TODO: probably use it for iOS as well
++#elif defined(Q_OS_MACOS) && __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>) // TODO: probably use it for iOS as well
+     return QFFmpeg::makeQSckScreenCapture().release();
+ #elif defined(Q_OS_ANDROID)
+     return new QAndroidScreenCapture;
+@@ -294,7 +294,7 @@
+ #  endif
+ 
+     return new QGdiWindowCapture;
+-#elif defined(Q_OS_MACOS)
++#elif defined(Q_OS_MACOS) && __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
+     return QFFmpeg::makeQSckWindowCapture().release();
+ #else
+     return new QGrabWindowSurfaceCapture(QPlatformSurfaceCapture::WindowSource{});
+@@ -365,7 +365,7 @@
+ #if QT_CONFIG(xlib)
+     if (QX11SurfaceCapture::isSupported())
+         return new QX11CapturableWindows;
+-#elif defined Q_OS_MACOS
++#elif defined(Q_OS_MACOS) && __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
+     return QFFmpeg::makeQSckCapturableWindows().release();
+ #elif defined(Q_OS_WINDOWS)
+     return new QWinCapturableWindows;

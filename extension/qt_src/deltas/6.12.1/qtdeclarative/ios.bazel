@@ -1,0 +1,110 @@
+# QtQuickControls2IOS (src/quickcontrols/ios/CMakeLists.txt): a module of its own
+# since Qt 6.12, so the theme header includes its exports header.
+qt_export_header(
+    name = "quickcontrols2ios_exports_h",
+    out = "generated_exports/qtquickcontrols2iosexports.h",
+    module_infix = "QUICKCONTROLS2IOS",
+)
+
+qt_depends_header(
+    name = "quickcontrols2ios_depends_h",
+    out = "generated_exports/QtQuickControls2IOSDepends",
+    dep_modules = [
+        "QtCore",
+        "QtGui",
+        "QtQml",
+        "QtQuick",
+        "QtQuickControls2",
+        "QtQuickControls2Basic",
+        "QtQuickControls2Impl",
+        "QtQuickTemplates2",
+    ],
+)
+
+qt_sync_headers(
+    name = "quickcontrols2ios_sync_headers",
+    hdrs = glob(["src/quickcontrols/ios/*.h"]),
+    generated_public_hdrs = [
+        ":quickcontrols2ios_depends_h",
+        ":quickcontrols2ios_exports_h",
+    ],
+    module_name = "QtQuickControls2IOS",
+    source_dir = "src/quickcontrols/ios",
+    version = QT_VERSION,
+    deps = [
+        ":qml_sync_headers",
+        ":quick_sync_headers",
+        ":quickcontrols2_sync_headers",
+        ":quickcontrols2basic_sync_headers",
+        ":quickcontrols2impl_sync_headers",
+        ":quicktemplates2_sync_headers",
+        "@qtbase//:core_sync_headers",
+        "@qtbase//:gui_sync_headers",
+    ],
+)
+
+qt_internal_library(
+    name = "quickcontrols2ios",
+    srcs = ["src/quickcontrols/ios/qquickiostheme.mm"],
+    hdrs = glob(["src/quickcontrols/ios/*.h"]),
+    copts = common_copts,
+    create_shared = False,
+    defines = ["QT_QUICKCONTROLS2IOS_LIB"],
+    includes = ["src/quickcontrols/ios"],
+    local_defines = common_local_defines + [
+        "QT_BUILD_QUICKCONTROLS2IOS_LIB",
+        "QT_GUI_LIB",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_TO_ASCII",
+        "QT_QMLINTEGRATION_LIB",
+        "QT_QML_LIB",
+        "QT_QUICKCONTROLS2BASIC_LIB",
+        "QT_QUICKCONTROLS2IMPL_LIB",
+        "QT_QUICKCONTROLS2_LIB",
+        "QT_QUICKTEMPLATES2_LIB",
+        "QT_QUICK_LIB",
+    ],
+    qml_args = {
+        "uri": "QtQuick.Controls.iOS",
+        "major_version": "6",
+        "minor_version": str(QT_VERSION_MINOR),
+        "past_major_versions": ["2"],
+        "plugin_target": "qtquickcontrols2iosstyleplugin",
+        "class_name": "QtQuickControls2IOSStylePlugin",
+        "plugin_optional": False,
+        "imports": ["QtQuick.Controls.Basic auto"],
+        "qmlcache_target_name": "QuickControls2IOS",
+        "qml_strip_prefix": "src/quickcontrols/ios",
+        "qml_files": glob(["src/quickcontrols/ios/*.qml"]),
+        "qml_source_versions": {
+            "HorizontalHeaderViewDelegate.qml": ["6.10"],
+            "Slider.qml": ["2.2", "6.0"],
+            "VerticalHeaderViewDelegate.qml": ["6.10"],
+        },
+        "foreign_types": [
+            ":qml_moc_hdrs",
+            ":quick_moc_hdrs",
+            ":quickcontrols2_moc_hdrs",
+            ":quickcontrols2basic_moc_hdrs",
+            ":quickcontrols2impl_moc_hdrs",
+            ":quickcontrols2iosstyleimpl_moc_hdrs",
+            ":quicktemplates2_moc_hdrs",
+            "@qtbase//:core_moc_hdrs",
+            "@qtbase//:gui_moc_hdrs",
+        ],
+    },
+    rcc_targets = [":qmake_qtquickcontrols2iosstyleplugin_rcc"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = [
+        ":qml",
+        ":quick",
+        ":quickcontrols2",
+        ":quickcontrols2basic",
+        ":quickcontrols2impl",
+        ":quickcontrols2ios_sync_headers",
+        ":quickcontrols2iosstyleimpl",
+        ":quicktemplates2",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+    ],
+)

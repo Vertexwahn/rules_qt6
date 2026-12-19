@@ -79,6 +79,9 @@ DELTAS = {
                 "src/corelib/io/qrandomaccessasyncfile_p.h",
                 "src/corelib/time/qttemporalpattern_p.h",
             ],
+            "src/gui/kernel/qwindow.h": [
+                "src/gui/kernel/qwindow_p.h",
+            ],
             "src/widgets/accessible/qaccessiblewidgets.cpp": [
                 "src/widgets/accessible/qaccessiblecolorwell.cpp",
             ],
@@ -241,6 +244,8 @@ DELTAS = {
         "append": [
             "effects.bazel",
             "fluentwinui3.bazel",
+            "ios.bazel",
+            "nativestyle.bazel",
             "qmllint.bazel",
             "qmlpreview.bazel",
         ],
@@ -249,6 +254,8 @@ DELTAS = {
             "qmldbg_preview",
             "qmllint",
             "quickcontrols2fluentwinui3",
+            "quickcontrols2ios",
+            "quicknativestyle",
         ],
         "remap": {
             "src/quicknativestyle": "src/quickcontrols/quicknativestyle",
@@ -301,7 +308,6 @@ DELTAS = {
             "src/quicknativestyle/items/qquickstyleitemradiobutton.h": "src/quicknativestyle/items/qquickstyleitemradiobutton_p.h",
             "src/quicknativestyle/items/qquickstyleitemradiodelegate.h": "src/quicknativestyle/items/qquickstyleitemradiodelegate_p.h",
             "src/quicknativestyle/items/qquickstyleitemscrollbar.h": "src/quicknativestyle/items/qquickstyleitemscrollbar_p.h",
-            "src/quicknativestyle/items/qquickstyleitemscrollviewcorner.h": "src/quicknativestyle/items/qquickstyleitemscrollviewcorner_p.h",
             "src/quicknativestyle/items/qquickstyleitemsearchfield.h": "src/quicknativestyle/items/qquickstyleitemsearchfield_p.h",
             "src/quicknativestyle/items/qquickstyleitemslider.h": "src/quicknativestyle/items/qquickstyleitemslider_p.h",
             "src/quicknativestyle/items/qquickstyleitemspinbox.h": "src/quicknativestyle/items/qquickstyleitemspinbox_p.h",
@@ -316,12 +322,34 @@ DELTAS = {
             "src/quicknativestyle/qstyle/qquickstylehelper.cpp": "src/quicknativestyle/qstyle/qqc2qstylehelper.cpp",
             "src/quicknativestyle/qstyle/qquickstyleoption.cpp": "src/quicknativestyle/qstyle/qqc2qstyleoption.cpp",
             "src/quicknativestyle/util/qquickfocusframe.h": "src/quicknativestyle/util/qquickfocusframe_p.h",
-            "src/quicknativestyle/util/qquickmacfocusframe.h": "src/quicknativestyle/util/qquickmacfocusframe_p.h",
-            "src/quicknativestyle/util/qquickstyleconstants.h": "src/quicknativestyle/util/qquickstyleconstants_p.h",
-            "src/quicknativestyle/util/qquickwindowsfocusframe.h": "src/quicknativestyle/util/qquickwindowsfocusframe_p.h",
         },
     },
     "qtgraphs": {
+        "add": {
+            "USE_SPLINEGRAPH": [
+                "USE_CUSTOMGRAPH",
+            ],
+            "src/graphs2d/axis/valueaxis/qvalueaxis.cpp": [
+                "src/graphs2d/axis/logvalueaxis/qlogvalueaxis.cpp",
+            ],
+            "src/graphs2d/axis/valueaxis/qvalueaxis.h": [
+                "src/graphs2d/axis/logvalueaxis/qlogvalueaxis.h",
+            ],
+            "src/graphs2d/barchart/qbarseries.cpp": [
+                "src/graphs2d/customchart/qcustomseries.cpp",
+                "src/graphs2d/customchart/qcustomseriesdata.cpp",
+            ],
+            "src/graphs2d/barchart/qbarseries.h": [
+                "src/graphs2d/customchart/qcustomseries.h",
+                "src/graphs2d/customchart/qcustomseriesdata_p.h",
+            ],
+            "src/graphs2d/qsgrenderer/barsrenderer.cpp": [
+                "src/graphs2d/qsgrenderer/customrenderer.cpp",
+            ],
+            "src/graphs2d/qsgrenderer/barsrenderer_p.h": [
+                "src/graphs2d/qsgrenderer/customrenderer_p.h",
+            ],
+        },
         "append": ["shaders2d.bazel"],
         "drop": [
             "graphsshaders2D_qrc",
@@ -355,16 +383,6 @@ DELTAS = {
     },
     "qtmultimedia": {
         "add": {
-            "linkopts:Security": [
-                "-framework",
-                "ScreenCaptureKit",
-            ],
-            "moc_hdrs:src/plugins/multimedia/ffmpeg/darwin/qavfstillphotonotifier_p.h": [
-                "src/plugins/multimedia/ffmpeg/darwin/qmacscreencapturekit_p.h",
-            ],
-            "moc_srcs:src/plugins/multimedia/ffmpeg/qffmpegaudioinput.cpp": [
-                "src/plugins/multimedia/ffmpeg/darwin/qmacscreencapturekit.mm",
-            ],
             "src/multimedia/audio/qaudiodecoder.cpp": [
                 "src/multimedia/audio/qdrawavaudiodecoder.cpp",
             ],
@@ -401,7 +419,6 @@ DELTAS = {
             ],
             "src/plugins/multimedia/ffmpeg/darwin/qffmpeghwaccel_videotoolbox.mm": [
                 "src/plugins/multimedia/ffmpeg/darwin/qffmpegdarwinhwframehelpers.mm",
-                "src/plugins/multimedia/ffmpeg/darwin/qmacscreencapturekit.mm",
             ],
             "src/plugins/multimedia/ffmpeg/qffmpegcodecstorage.cpp": [
                 "src/plugins/multimedia/ffmpeg/qffmpegcertificateutils.cpp",
@@ -424,6 +441,12 @@ DELTAS = {
             "src/plugins/multimedia/ffmpeg/qffmpegsurfacecapturegrabber_p.h",
             "src/multimedia/platform/qgstreamer_platformspecificinterface.cpp",
             "src/multimedia/windows/qcominitializer.cpp",
+            # Replaced by ScreenCaptureKit in 6.12, which is unavailable in the hermetic macOS SDK.
+            "src/plugins/multimedia/ffmpeg/darwin/qavfscreencapture.mm",
+            "src/plugins/multimedia/ffmpeg/darwin/qavfscreencapture_p.h",
+            "src/plugins/multimedia/ffmpeg/darwin/qcgcapturablewindows.mm",
+            "src/plugins/multimedia/ffmpeg/darwin/qcgwindowcapture.mm",
+            "src/plugins/multimedia/ffmpeg/darwin/qcgwindowcapture_p.h",
         ],
         "rename": {
             "src/multimedia/audio/qautoresetevent_kqueue.cpp": "src/multimedia/support/qautoresetevent_kqueue.cpp",
@@ -440,11 +463,6 @@ DELTAS = {
             "src/multimedia/darwin/qdarwinaudiosink.mm": "src/multimedia/coreaudio/qcoreaaudiosink.mm",
             "src/multimedia/darwin/qdarwinaudiosource.mm": "src/multimedia/coreaudio/qcoreaaudiosource.mm",
             "src/multimedia/darwin/qmacosaudiodatautils.cpp": "src/multimedia/coreaudio/qmacosaudiodatautils.cpp",
-            "src/plugins/multimedia/ffmpeg/darwin/qavfscreencapture.mm": "src/plugins/multimedia/ffmpeg/darwin/qsckscreencapture.mm",
-            "src/plugins/multimedia/ffmpeg/darwin/qavfscreencapture_p.h": "src/plugins/multimedia/ffmpeg/darwin/qsckscreencapture_p.h",
-            "src/plugins/multimedia/ffmpeg/darwin/qcgcapturablewindows.mm": "src/plugins/multimedia/ffmpeg/darwin/qsckcapturablewindows.mm",
-            "src/plugins/multimedia/ffmpeg/darwin/qcgwindowcapture.mm": "src/plugins/multimedia/ffmpeg/darwin/qsckwindowcapture.mm",
-            "src/plugins/multimedia/ffmpeg/darwin/qcgwindowcapture_p.h": "src/plugins/multimedia/ffmpeg/darwin/qsckwindowcapture_p.h",
         },
         "replace": {
             '"src/multimedia/darwin/*.h",': '"src/multimedia/coreaudio/*.h",\n    "src/multimedia/darwin/*.h",\n    "src/multimedia/support/*.h",',

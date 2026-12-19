@@ -162,6 +162,10 @@ _VERSION_PATCHES = {
     },
     "6.12.1": {
         "qtbase": ["6.12.1/no_screencapturekit.patch"],
+        "qtmultimedia": [
+            "6.12.1/no_screencapturekit.patch",
+            "6.12.1/windows_guid_null.patch",
+        ],
     },
 }
 

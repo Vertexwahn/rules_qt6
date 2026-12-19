@@ -444,7 +444,7 @@ qt_sync_headers(
     ],
     module_name = "QtQuick3DUtils",
     source_dir = "src/utils",
-    ssg_filter = "(^|/)qssg.*[^_][^p]\\.h$",
+    ssg_filter = "^qssg.*[^_][^p]\\.h$",
     version = QT_VERSION,
     deps = [
         "@qtbase//:core_sync_headers",
@@ -634,7 +634,7 @@ qt_sync_headers(
     ],
     module_name = "QtQuick3DRuntimeRender",
     source_dir = "src/runtimerender",
-    ssg_filter = "(^|/)qssg.*[^_][^p]\\.h$",
+    ssg_filter = "^qssg.*[^_][^p]\\.h$",
     version = QT_VERSION,
     deps = [
         ":utils_sync_headers",
@@ -1385,7 +1385,7 @@ qt_sync_headers(
     ],
     module_name = "QtQuick3D",
     source_dir = "src/quick3d",
-    ssg_filter = "(^|/)qquick3dextensionhelpers\\.h$",
+    ssg_filter = "^qquick3dextensionhelpers\\.h$",
     version = QT_VERSION,
     deps = [
         ":runtimerender_sync_headers",
