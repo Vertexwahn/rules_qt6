@@ -28,6 +28,16 @@ common:macos --action_env=PATH=/bin:/usr/bin:/usr/local/bin
 common:macos --host_action_env=PATH=/bin:/usr/bin:/usr/local/bin
 
 build:windows --features=compiler_param_file
+
+# On Windows hosts cross-compiling Linux/macOS targets, rules_cc refuses to use
+# linker @params files for nodeps dynamic libraries (implicit cc_library .so /
+# .dylib outputs, e.g. @openssl//:crypto) when interface shared objects
+# (.ifso/.tbd) are enabled, causing large links to exceed CreateProcessW's
+# 32767-char limit. Disabling interface shared objects sets interface_output to
+# None so rules_cc always splits linker command lines into @params files without
+# patching rules_cc. (rules_cc 0.2.29 already uses param files for
+# cc_shared_library; this flag covers the remaining nodeps dynamic library case.)
+build:windows --nointerface_shared_objects
 build:windows --host_per_file_copt=external/rules_(bison|m4)[^/]*/.*@-fms-extensions,-D_MODE_T_,-D_PID_T_,-D_SSIZE_T_DEFINED,-D_GL_M4_SYS_TYPES_H,-D_GL_EXTERN_INLINE_STDHEADER_BUG
 build:windows --per_file_copt=external/rules_(bison|m4)[^/]*/.*@-fms-extensions,-D_MODE_T_,-D_PID_T_,-D_SSIZE_T_DEFINED,-D_GL_M4_SYS_TYPES_H,-D_GL_EXTERN_INLINE_STDHEADER_BUG
 
