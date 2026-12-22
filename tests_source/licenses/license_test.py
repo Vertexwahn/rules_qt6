@@ -1,28 +1,36 @@
-"""Checks the license kinds that rules_license gathers for Qt built from source."""
+"""Checks the license kinds that package_metadata gathers for Qt built from source."""
 
 import json
+import os
 import sys
 import unittest
 
 QTBASE_BINARY, SHIBOKEN_GENERATOR, PYSIDE_QTCORE = sys.argv[1:4]
 
 
+def _resolve_short_path(short_path):
+    """Resolves a Bazel File.short_path inside the test runfiles tree."""
+    if short_path.startswith("../"):
+        # External repo short_path: ../<repo>/<path> -> external/<repo>/<path> or ../<repo>/<path>
+        rel = short_path[3:]
+        for candidate in (os.path.join("..", rel), os.path.join("external", rel)):
+            if os.path.exists(candidate):
+                return candidate
+    return short_path
+
+
 def license_kinds(path):
-    """Names of all license kinds in a licenses_used report."""
+    """Identifiers of all license kinds in a package_metadata licenses_used manifest."""
     names = set()
-
-    def visit(value):
-        if isinstance(value, dict):
-            for kind in value.get("license_kinds", []):
-                names.add(kind["name"])
-            for child in value.values():
-                visit(child)
-        elif isinstance(value, list):
-            for child in value:
-                visit(child)
-
     with open(path) as f:
-        visit(json.load(f))
+        manifest = json.load(f)
+    for short_path in manifest.get("attribute_files", []):
+        resolved = _resolve_short_path(short_path)
+        with open(resolved) as af:
+            data = json.load(af)
+        kind = data.get("kind")
+        if isinstance(kind, dict) and "identifier" in kind:
+            names.add(kind["identifier"])
     return names
 
 

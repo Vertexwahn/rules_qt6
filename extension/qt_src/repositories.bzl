@@ -157,6 +157,7 @@ _HUB_SKIP_RULES = {
     "load(": True,
     "package(": True,
     "platform(": True,
+    "qt_license(": True,
     "toolchain(": True,
 }
 

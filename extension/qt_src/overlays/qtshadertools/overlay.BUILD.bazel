@@ -8,45 +8,45 @@ load(
 )
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
 # src/3rdparty/glslang/qt_attribution.json: "BSD-3-Clause AND LicenseRef-MIT-Khronos-old
 # AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang".
 # The GPL component is the Bison-generated parser (glslang_tab.cpp), covered by the
 # Bison exception, so it does not propagate to linked code.
-license(
+qt_license(
     name = "glslang_license",
     package_name = "glslang 15.1.0 (Qt vendored)",
-    license_kinds = [
-        "@rules_license//licenses/spdx:BSD-3-Clause",
-        "@rules_license//licenses/spdx:Apache-2.0",
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
+        "@package_metadata//licenses/spdx:Apache-2.0",
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/3rdparty/glslang/LICENSE.txt",
+    text = "src/3rdparty/glslang/LICENSE.txt",
 )
 
 # src/3rdparty/SPIRV-Cross/qt_attribution.json: "Apache-2.0 AND LicenseRef-MIT-Khronos-old".
-license(
+qt_license(
     name = "spirv_cross_license",
     package_name = "SPIRV-Cross ebe2aa0c (Qt vendored)",
-    license_kinds = [
-        "@rules_license//licenses/spdx:Apache-2.0",
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:Apache-2.0",
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/3rdparty/SPIRV-Cross/LICENSE",
+    text = "src/3rdparty/SPIRV-Cross/LICENSE",
 )
 
 exports_files([

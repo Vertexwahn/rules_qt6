@@ -14,7 +14,7 @@ load(
 )
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load(":qtquick3d_config.bzl", "declare_qtquick3d_config_targets")
 
 package(
@@ -22,52 +22,52 @@ package(
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/GPL-3.0-only.txt",
+    text = "LICENSES/GPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_embree",
-    license_kinds = [
-        "@rules_license//licenses/spdx:Apache-2.0",
+    kinds = [
+        "@package_metadata//licenses/spdx:Apache-2.0",
     ],
-    license_text = "src/3rdparty/embree/LICENSE.txt",
+    text = "src/3rdparty/embree/LICENSE.txt",
 )
 
-license(
+qt_license(
     name = "license_meshoptimizer",
-    license_kinds = [
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/3rdparty/meshoptimizer/LICENSE.md",
+    text = "src/3rdparty/meshoptimizer/LICENSE.md",
 )
 
-license(
+qt_license(
     name = "license_xatlas",
-    license_kinds = [
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/3rdparty/xatlas/LICENSE",
+    text = "src/3rdparty/xatlas/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_tinyexr",
-    license_kinds = [
-        "@rules_license//licenses/spdx:BSD-3-Clause",
+    kinds = [
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
     ],
-    license_text = "src/3rdparty/tinyexr/LICENSE",
+    text = "src/3rdparty/tinyexr/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_godot",
-    license_kinds = [
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/helpers/LICENSE.GODOT.txt",
+    text = "src/helpers/LICENSE.GODOT.txt",
 )
 
 exports_files([
@@ -268,20 +268,20 @@ cc_library(
     deps = ["@zlib"],
 )
 
-license(
+qt_license(
     name = "license_openxr",
-    license_kinds = [
-        "@rules_license//licenses/spdx:Apache-2.0",
+    kinds = [
+        "@package_metadata//licenses/spdx:Apache-2.0",
     ],
-    license_text = "src/3rdparty/openxr/LICENSE",
+    text = "src/3rdparty/openxr/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_openxr_jsoncpp",
-    license_kinds = [
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/3rdparty/openxr/src/external/jsoncpp/LICENSE",
+    text = "src/3rdparty/openxr/src/external/jsoncpp/LICENSE",
 )
 
 cc_library(

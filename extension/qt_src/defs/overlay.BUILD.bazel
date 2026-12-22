@@ -1,6 +1,6 @@
+load("@package_metadata//licenses/rules:license.bzl", "license")
+load("@package_metadata//licenses/rules:license_kind.bzl", "license_kind")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
-load("@rules_license//rules:license_kind.bzl", "license_kind")
 load(":qt_internal_library.bzl", "qt_linkable_more_than_once_hint")
 load(":qt_tools.bzl", "qt_write_file")
 
@@ -23,22 +23,22 @@ qt_linkable_more_than_once_hint(
 
 license_kind(
     name = "LicenseRef-Qt-Commercial",
-    conditions = ["restricted"],
+    full_name = "Qt Commercial License",
+    identifier = "LicenseRef-Qt-Commercial",
 )
 
 # Additional permission of the GPL-3.0-only build tools of Qt (e.g. the Shiboken6 generator):
 # their output is not covered by the GPL (SPDX license exception Qt-GPL-exception-1.0)
 license_kind(
     name = "Qt-GPL-exception-1.0",
-    conditions = [],
+    full_name = "Qt GPL exception 1.0",
+    identifier = "Qt-GPL-exception-1.0",
 )
 
 license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:BSD-3-Clause",
-    ],
-    license_text = "LICENSE",
+    kind = "@package_metadata//licenses/spdx:BSD-3-Clause",
+    text = "LICENSE",
 )
 
 exports_files(["LICENSE"])

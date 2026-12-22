@@ -1,9 +1,9 @@
-# Checks that the licenses of Qt built from source propagate (rules_license), see
+# Checks that the licenses of Qt built from source propagate (package_metadata), see
 # license_test.py for what each case must and must not contain.
 
-load("@rules_license//rules:compliance.bzl", "licenses_used")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("@rules_qt//:qt.bzl", "qt_cc_binary")
+load(":licenses_used.bzl", "licenses_used")
 
 qt_cc_binary(
     name = "qtbase_main",
@@ -38,13 +38,13 @@ py_test(
     name = "license_test",
     srcs = ["license_test.py"],
     args = [
-        "$(rootpath :qtbase_binary.json)",
-        "$(rootpath :shiboken_generator.json)",
-        "$(rootpath :pyside_qtcore.json)",
+        "$(rootpath :qtbase_binary)",
+        "$(rootpath :shiboken_generator)",
+        "$(rootpath :pyside_qtcore)",
     ],
     data = [
-        ":pyside_qtcore.json",
-        ":qtbase_binary.json",
-        ":shiboken_generator.json",
+        ":pyside_qtcore",
+        ":qtbase_binary",
+        ":shiboken_generator",
     ],
 )

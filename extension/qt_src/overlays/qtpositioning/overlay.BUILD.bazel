@@ -9,39 +9,39 @@ load(
     "qt_qml_module",
 )
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
-        "@rules_license//licenses/spdx:GPL-2.0-only",
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
+        "@package_metadata//licenses/spdx:GPL-2.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_poly2tri",
-    license_kinds = ["@rules_license//licenses/spdx:BSD-3-Clause"],
-    license_text = "src/3rdparty/poly2tri/LICENSE",
+    kinds = ["@package_metadata//licenses/spdx:BSD-3-Clause"],
+    text = "src/3rdparty/poly2tri/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_clipper",
-    license_kinds = ["@rules_license//licenses/spdx:BSL-1.0"],
-    license_text = "src/3rdparty/clipper/LICENSE",
+    kinds = ["@package_metadata//licenses/spdx:BSL-1.0"],
+    text = "src/3rdparty/clipper/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_clip2tri",
-    license_kinds = ["@rules_license//licenses/spdx:MIT"],
-    license_text = "src/3rdparty/clip2tri/LICENSE",
+    kinds = ["@package_metadata//licenses/spdx:MIT"],
+    text = "src/3rdparty/clip2tri/LICENSE",
 )
 
 cc_library(

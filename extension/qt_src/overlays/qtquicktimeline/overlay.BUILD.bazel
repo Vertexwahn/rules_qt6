@@ -5,17 +5,17 @@ load(
     "qt_module_headers",
     "qt_qml_module",
 )
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = ["@rules_license//licenses/spdx:GPL-3.0-only"],
-    license_text = "LICENSES/GPL-3.0-only.txt",
+    kinds = ["@package_metadata//licenses/spdx:GPL-3.0-only"],
+    text = "LICENSES/GPL-3.0-only.txt",
 )
 
 # ============================================================================

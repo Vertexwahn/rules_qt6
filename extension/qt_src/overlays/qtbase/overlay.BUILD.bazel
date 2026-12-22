@@ -16,7 +16,7 @@ load("@qt//:qt_wayland.bzl", "qt_wayland_client_protocol")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load(":qtbase_config.bzl", "declare_qtbase_config_targets")
 
 package(
@@ -24,20 +24,20 @@ package(
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_atspi",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-2.1-or-later",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-2.1-or-later",
     ],
-    license_text = "atspi/atspi-constants.h",
+    text = "atspi/atspi-constants.h",
 )
 
 exports_files([

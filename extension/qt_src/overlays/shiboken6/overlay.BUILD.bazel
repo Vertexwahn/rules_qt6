@@ -3,7 +3,7 @@ load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
 load("@qt//:qt.bzl", "qt_cc_binary", "qt_cc_library")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load("@rules_python//python:py_binary.bzl", "py_binary")
 
 package(
@@ -13,28 +13,28 @@ package(
 
 # libshiboken, the Shiboken Python module and generated bindings:
 #   LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
-license(
+qt_license(
     name = "license",
-    license_kinds = [
+    kinds = [
         "@qt//:LicenseRef-Qt-Commercial",
-        "@rules_license//licenses/spdx:GPL-2.0-only",
-        "@rules_license//licenses/spdx:GPL-3.0-only",
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
+        "@package_metadata//licenses/spdx:GPL-2.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
 # ApiExtractor and the shiboken6 generator (build tools only; their output is
 # not covered): LicenseRef-Qt-Commercial OR GPL-3.0-only WITH
 # Qt-GPL-exception-1.0 (LICENSES/Qt-GPL-exception-1.0.txt).
-license(
+qt_license(
     name = "license_generator",
-    license_kinds = [
+    kinds = [
         "@qt//:LicenseRef-Qt-Commercial",
         "@qt//:Qt-GPL-exception-1.0",
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/GPL-3.0-only.txt",
+    text = "LICENSES/GPL-3.0-only.txt",
 )
 
 exports_files(glob(["LICENSES/*.txt"]))

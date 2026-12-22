@@ -1,12 +1,11 @@
 module(
     name = "rules_qt",
-    version = "0.0.8",
+    version = "0.1.0",
     bazel_compatibility = [">=8.0.0"],
-    compatibility_level = 1,
 )
 
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.29")
+bazel_dep(name = "rules_cc", version = "0.2.31")
 
 # Creates the Qt repositories (with the newest supported Qt LTS release by default).
 # The root module can select another Qt version via `qt.install(version = ...)`.
@@ -59,7 +58,7 @@ bazel_dep(name = "opengl-registry", version = "0.0.0-20250707")
 bazel_dep(name = "openssl", version = "3.5.9.bcr.4")
 bazel_dep(name = "pcre2", version = "10.46-DEV")
 bazel_dep(name = "protobuf", version = "34.1")
-bazel_dep(name = "rules_license", version = "1.0.0")
+bazel_dep(name = "package_metadata", version = "0.0.15")
 bazel_dep(name = "rules_python", version = "1.8.0")
 bazel_dep(name = "vulkan_headers", version = "1.4.349")
 bazel_dep(name = "wayland", version = "1.24.0.bcr.1")

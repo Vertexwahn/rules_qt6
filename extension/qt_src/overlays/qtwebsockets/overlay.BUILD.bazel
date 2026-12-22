@@ -2,17 +2,17 @@ load("@qt//:qt.bzl", "common_copts")
 load("@qt//:qt_internal_library.bzl", "qt_internal_library", "qt_static_plugin")
 load("@qt//:qt_tools.bzl", "qt_qml_plugin_gen", "qt_sync_headers", "qt_write_file")
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = ["@rules_license//licenses/spdx:LGPL-3.0-only"],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    kinds = ["@package_metadata//licenses/spdx:LGPL-3.0-only"],
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
 _COMMON_DEFINES = [

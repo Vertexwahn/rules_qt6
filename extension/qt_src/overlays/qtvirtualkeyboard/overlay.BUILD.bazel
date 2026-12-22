@@ -10,38 +10,38 @@ load(
     "qt_qml_module",
 )
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = ["@rules_license//licenses/spdx:GPL-3.0-only"],
-    license_text = "LICENSES/GPL-3.0-only.txt",
+    kinds = ["@package_metadata//licenses/spdx:GPL-3.0-only"],
+    text = "LICENSES/GPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_openwnn",
-    license_kinds = ["@rules_license//licenses/spdx:Apache-2.0"],
-    license_text = "src/plugins/openwnn/3rdparty/openwnn/NOTICE",
+    kinds = ["@package_metadata//licenses/spdx:Apache-2.0"],
+    text = "src/plugins/openwnn/3rdparty/openwnn/NOTICE",
 )
 
-license(
+qt_license(
     name = "license_pinyin",
-    license_kinds = ["@rules_license//licenses/spdx:Apache-2.0"],
-    license_text = "src/plugins/pinyin/3rdparty/pinyin/NOTICE",
+    kinds = ["@package_metadata//licenses/spdx:Apache-2.0"],
+    text = "src/plugins/pinyin/3rdparty/pinyin/NOTICE",
 )
 
-license(
+qt_license(
     name = "license_tcime",
-    license_kinds = [
-        "@rules_license//licenses/spdx:Apache-2.0",
-        "@rules_license//licenses/spdx:BSD-3-Clause",
+    kinds = [
+        "@package_metadata//licenses/spdx:Apache-2.0",
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
     ],
-    license_text = "src/plugins/tcime/3rdparty/tcime/COPYING",
+    text = "src/plugins/tcime/3rdparty/tcime/COPYING",
 )
 
 # ============================================================================

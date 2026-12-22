@@ -6,19 +6,19 @@ load(
     "qt_export_header",
     "qt_sync_headers",
 )
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
 exports_files(["LICENSES/LGPL-3.0-only.txt"])

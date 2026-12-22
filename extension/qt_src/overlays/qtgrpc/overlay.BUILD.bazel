@@ -11,7 +11,7 @@ load(
 )
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load(":qtgrpc_config.bzl", "declare_qtgrpc_config_targets")
 
 package(
@@ -19,12 +19,12 @@ package(
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/GPL-3.0-only.txt",
+    text = "LICENSES/GPL-3.0-only.txt",
 )
 
 exports_files([

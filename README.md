@@ -200,7 +200,7 @@ use_repo(qt, "qt")
 Once a module calls `qt.compile`, all `@rules_qt//:qt_*` libraries, rules (`qt_cc_binary`, `qt_cc_library`, `qt_qml_module`, `qt_repc`, etc.), and the Qt toolchain switch automatically to the source build. Transitive component dependencies are resolved automatically.
 
 - **Toolchain:** Building from source requires Bazel 9+ and a hermetic LLVM toolchain in the root module (see [`tests_source/MODULE.bazel`](tests_source/MODULE.bazel) and [`tests_source/.bazelrc`](tests_source/.bazelrc) for a working setup). No Linux system `apt` packages are needed.
-- **Licensing:** Every component carries `rules_license` metadata matching its upstream `LICENSES/` files. Note that some Qt components are **GPL-3.0-only** (no LGPL option): `qtcharts`, `qtcoap`, `qtdatavis3d`, `qtgraphs`, `qtgrpc`, `qthttpserver`, `qtlottie`, `qtmqtt`, `qtnetworkauth`, and `qtquicktimeline` (and `qtquick3d`, `qtquick3dphysics`, `qtvirtualkeyboard` are GPL-3.0 for most of their code). Requesting those components pulls GPL-3.0-only code into your build.
+- **Licensing:** Every component carries `package_metadata` license metadata matching its upstream `LICENSES/` files. Note that some Qt components are **GPL-3.0-only** (no LGPL option): `qtcharts`, `qtcoap`, `qtdatavis3d`, `qtgraphs`, `qtgrpc`, `qthttpserver`, `qtlottie`, `qtmqtt`, `qtnetworkauth`, and `qtquicktimeline` (and `qtquick3d`, `qtquick3dphysics`, `qtvirtualkeyboard` are GPL-3.0 for most of their code). Requesting those components pulls GPL-3.0-only code into your build.
 
 ### Adding a new Qt version
 
@@ -244,8 +244,7 @@ If you name no specific license, I assume you are fine with the current used lic
 | [kklochkov/rules_qt](https://github.com/kklochkov/rules_qt)                                           | yes            | Linux, macOS          | Prebuild & From Source | July 25, 2026 |
 | [The-OpenROAD-Project/qt_bazel_prebuilts](https://github.com/The-OpenROAD-Project/qt_bazel_prebuilts) | yes            | ???                   | From Source | Jul 15, 2025      |
 
-The most promising alternative to this project is [asymingt/qt_bazel_workspace](https://github.com/asymingt/qt_bazel_workspace).
-Building Qt from source using Bazel can avoid all the struggle with prebuilt Qt binaries for different platforms.
+The from-source Qt build from [asymingt/qt_bazel_workspace](https://github.com/asymingt/qt_bazel_workspace) has been merged into this repository (see [Building Qt from source](#building-qt-from-source) above); `qt_bazel_workspace` remains an integration/CI workspace exercising all components and cross-compilation pairs.
 
 ## License
 

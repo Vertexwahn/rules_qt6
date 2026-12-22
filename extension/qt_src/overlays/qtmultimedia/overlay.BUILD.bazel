@@ -3,7 +3,7 @@ load("@qt//:qt.bzl", "QT_VERSION", "common_copts", "common_defines", "qt_export_
 load("@platforms//host:constraints.bzl", "HOST_CONSTRAINTS")
 load("@qt//:qt_tools.bzl", "moc_gen", "moc_out_copts", "qt_cc_library", "qt_write_file")
 load("@rules_cc//cc:defs.bzl", "cc_library", "cc_shared_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load(":qtmultimedia_config.bzl", "declare_qtmultimedia_config_targets")
 
 package(
@@ -11,73 +11,73 @@ package(
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
-        "@rules_license//licenses/spdx:GPL-2.0-only",
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
+        "@package_metadata//licenses/spdx:GPL-2.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_spatialaudio",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_dr_libs",
-    license_kinds = [
-        "@rules_license//licenses/spdx:MIT-0",
+    kinds = [
+        "@package_metadata//licenses/spdx:MIT-0",
     ],
-    license_text = "src/3rdparty/dr_libs/LICENSE",
+    text = "src/3rdparty/dr_libs/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_tlsf",
-    license_kinds = [
-        "@rules_license//licenses/spdx:BSD-3-Clause",
+    kinds = [
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
     ],
-    license_text = "LICENSES/BSD-3-Clause.txt",
+    text = "LICENSES/BSD-3-Clause.txt",
 )
 
-license(
+qt_license(
     name = "license_pffft",
-    license_kinds = [
-        "@rules_license//licenses/spdx:BSD-3-Clause",
+    kinds = [
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
     ],
-    license_text = "src/3rdparty/pffft/LICENSE",
+    text = "src/3rdparty/pffft/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_resonance_audio",
-    license_kinds = [
-        "@rules_license//licenses/spdx:Apache-2.0",
+    kinds = [
+        "@package_metadata//licenses/spdx:Apache-2.0",
     ],
-    license_text = "src/3rdparty/resonance-audio/LICENSE",
+    text = "src/3rdparty/resonance-audio/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_signalsmith_stretch",
-    license_kinds = [
-        "@rules_license//licenses/spdx:MIT",
+    kinds = [
+        "@package_metadata//licenses/spdx:MIT",
     ],
-    license_text = "src/3rdparty/signalsmith-stretch/LICENSE.txt",
+    text = "src/3rdparty/signalsmith-stretch/LICENSE.txt",
 )
 
 # Vendored PulseAudio v17.0 client headers (pulse/*.h), used on Linux for
 # compile-time type declarations by qpulseaudio_symbolloader.cpp.
-license(
+qt_license(
     name = "license_pulseaudio",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-2.1-or-later",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-2.1-or-later",
     ],
-    license_text = "pulse/version.h",
+    text = "pulse/version.h",
 )
 
 _COMMON_DEFINES = common_defines + [

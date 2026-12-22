@@ -10,7 +10,7 @@ load(
 load("@qt//:qt_internal_library.bzl", "qt_internal_library", "qt_static_plugin")
 load("@qt//:qt_tools.bzl", "qt_sync_headers")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load(":qttools_config.bzl", "declare_qttools_config_targets")
 
 package(
@@ -18,31 +18,31 @@ package(
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:GPL-3.0-only",
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_llvm_clang_ast",
-    license_kinds = ["@rules_license//licenses/spdx:Apache-2.0"],
-    license_text = "src/qdoc/qdoc/src/qdoc/clang/AST/LICENSE.LLVM.txt",
+    kinds = ["@package_metadata//licenses/spdx:Apache-2.0"],
+    text = "src/qdoc/qdoc/src/qdoc/clang/AST/LICENSE.LLVM.txt",
 )
 
-license(
+qt_license(
     name = "license_gumbo",
-    license_kinds = ["@rules_license//licenses/spdx:Apache-2.0"],
-    license_text = "src/assistant/qlitehtml/src/3rdparty/litehtml/src/gumbo/LICENSE",
+    kinds = ["@package_metadata//licenses/spdx:Apache-2.0"],
+    text = "src/assistant/qlitehtml/src/3rdparty/litehtml/src/gumbo/LICENSE",
 )
 
-license(
+qt_license(
     name = "license_litehtml",
-    license_kinds = ["@rules_license//licenses/spdx:BSD-3-Clause"],
-    license_text = "src/assistant/qlitehtml/src/3rdparty/litehtml/LICENSE",
+    kinds = ["@package_metadata//licenses/spdx:BSD-3-Clause"],
+    text = "src/assistant/qlitehtml/src/3rdparty/litehtml/LICENSE",
 )
 
 exports_files([

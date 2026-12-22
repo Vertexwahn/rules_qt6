@@ -2,7 +2,7 @@ load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
 load("@qt//:qt.bzl", "QT_VERSION", "common_defines", "qt_internal_library", "qt_qml_plugin_cpp", "qt_static_plugin", "qt_sync_headers")
 load("@qt//:qt_tools.bzl", "qt_write_file")
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 load(":qtspeech_config.bzl", "declare_qtspeech_config_targets")
 
 package(
@@ -10,22 +10,22 @@ package(
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-3.0-only",
-        "@rules_license//licenses/spdx:GPL-2.0-only",
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
+        "@package_metadata//licenses/spdx:GPL-2.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
     ],
-    license_text = "LICENSES/LGPL-3.0-only.txt",
+    text = "LICENSES/LGPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_speechd",
-    license_kinds = [
-        "@rules_license//licenses/spdx:LGPL-2.1-or-later",
+    kinds = [
+        "@package_metadata//licenses/spdx:LGPL-2.1-or-later",
     ],
-    license_text = "libspeechd.h",
+    text = "libspeechd.h",
 )
 
 _COMMON_DEFINES = common_defines + [

@@ -1,19 +1,19 @@
 """Bazel build for @qttranslations (compiles all .ts catalogs to .qm via @qttools//:lrelease)."""
 
 load("@qt//:qt_tools.bzl", "qt_translation", "qt_write_file")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:BSD-3-Clause",
+    kinds = [
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
     ],
-    license_text = "LICENSES/BSD-3-Clause.txt",
+    text = "LICENSES/BSD-3-Clause.txt",
 )
 
 exports_files([

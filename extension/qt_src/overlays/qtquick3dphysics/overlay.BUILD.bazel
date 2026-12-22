@@ -8,26 +8,26 @@ load(
     "qt_write_file",
 )
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
-load("@rules_license//rules:license.bzl", "license")
+load("@qt//:qt_license.bzl", "qt_license")
 
 package(
     default_applicable_licenses = [":license"],
     default_visibility = ["//visibility:public"],
 )
 
-license(
+qt_license(
     name = "license",
-    license_kinds = [
-        "@rules_license//licenses/spdx:GPL-3.0-only",
+    kinds = [
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
         "@qt//:LicenseRef-Qt-Commercial",
     ],
-    license_text = "LICENSES/GPL-3.0-only.txt",
+    text = "LICENSES/GPL-3.0-only.txt",
 )
 
-license(
+qt_license(
     name = "license_physx",
-    license_kinds = ["@rules_license//licenses/spdx:BSD-3-Clause"],
-    license_text = "src/3rdparty/PhysX/LICENSE.md",
+    kinds = ["@package_metadata//licenses/spdx:BSD-3-Clause"],
+    text = "src/3rdparty/PhysX/LICENSE.md",
 )
 
 exports_files([
