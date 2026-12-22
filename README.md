@@ -133,7 +133,7 @@ the [`.bazelrc`](tests/.bazelrc) of the tests shows the settings that are used t
 Add to your `MODULE.bazel` file:
 
 ```starlark
-bazel_dep(name = "rules_qt", version = "0.0.8")
+bazel_dep(name = "rules_qt", version = "0.1.0")
 
 # Optional - selects the Qt version (default: the newest supported Qt LTS release)
 qt = use_extension("@rules_qt//extension:qt.bzl", "fetch")
@@ -179,10 +179,22 @@ The `*_cmd` attributes of `qt_toolchain` are deprecated - use `moc`, `rcc`, and 
 
 ### Building Qt from source (`qt.compile`)
 
-Instead of fetching prebuilt binaries with `qt.install`, you can build Qt (and optionally Shiboken6 / PySide6) hermetically from source using the `build` extension:
+Instead of fetching prebuilt binaries with `qt.install`, you can build Qt (and optionally Shiboken6 / PySide6) hermetically from source using the `build` extension. For full hermeticity (no host compiler or Linux `apt` packages required, and seamless cross-compilation across Linux, macOS, and Windows), we strongly recommend pairing `qt.compile` with the BCR [`llvm`](https://registry.bazel.build/modules/llvm) (`hermetic-llvm`) toolchain in your root `MODULE.bazel`:
 
 ```starlark
-bazel_dep(name = "rules_qt", version = "0.0.8")
+# Setup hermetic LLVM toolchain
+
+bazel_dep(name = "llvm", version = "0.8.27")
+
+llvm = use_extension("@llvm//extensions:llvm.bzl", "llvm")
+llvm.version(llvm_version = "21.1.8")
+llvm.configure(targets = ["AArch64", "X86"])
+
+register_toolchains("@llvm//toolchain:all")
+
+# Setup Qt 6
+
+bazel_dep(name = "rules_qt", version = "0.1.0")
 
 qt = use_extension("@rules_qt//extension:qt.bzl", "build")
 qt.compile(
@@ -197,9 +209,16 @@ qt.compile(
 use_repo(qt, "qt")
 ```
 
+And disable host C++ toolchain auto-detection in `.bazelrc`:
+
+```
+common --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+common --incompatible_enable_cc_toolchain_resolution
+```
+
 Once a module calls `qt.compile`, all `@rules_qt//:qt_*` libraries, rules (`qt_cc_binary`, `qt_cc_library`, `qt_qml_module`, `qt_repc`, etc.), and the Qt toolchain switch automatically to the source build. Transitive component dependencies are resolved automatically.
 
-- **Toolchain:** Building from source requires Bazel 9+ and a hermetic LLVM toolchain in the root module (see [`tests_source/MODULE.bazel`](tests_source/MODULE.bazel) and [`tests_source/.bazelrc`](tests_source/.bazelrc) for a working setup). No Linux system `apt` packages are needed.
+- **Toolchain & full reference config:** Building from source requires Bazel 9+. See [`tests_source/MODULE.bazel`](tests_source/MODULE.bazel) and [`tests_source/.bazelrc`](tests_source/.bazelrc) for the complete working setup (including macOS SDK frameworks for macOS/cross-compile builds). No Linux system `apt` packages are needed.
 - **Licensing:** Every component carries `package_metadata` license metadata matching its upstream `LICENSES/` files. Note that some Qt components are **GPL-3.0-only** (no LGPL option): `qtcharts`, `qtcoap`, `qtdatavis3d`, `qtgraphs`, `qtgrpc`, `qthttpserver`, `qtlottie`, `qtmqtt`, `qtnetworkauth`, and `qtquicktimeline` (and `qtquick3d`, `qtquick3dphysics`, `qtvirtualkeyboard` are GPL-3.0 for most of their code). Requesting those components pulls GPL-3.0-only code into your build.
 
 ### Adding a new Qt version
