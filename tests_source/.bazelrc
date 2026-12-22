@@ -8,6 +8,9 @@ common --features=system_include_paths
 common --experimental_platform_in_output_dir
 common --macos_minimum_os=14.0
 common --downloader_config=bazel_downloader.cfg
+# Hosts that refuse downloads with HTTP 429 (Too Many Requests) usually accept them again after a while: Bazel's default
+# of 8 attempts gives up after about 13 seconds, 11 attempts take about 100 seconds
+common --http_connector_attempts=11
 common --enable_platform_specific_config
 
 # Qt sources (repositories of the `build` extension: rules_qt++build+qt*, ...) get
