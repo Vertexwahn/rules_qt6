@@ -1,0 +1,82 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_qt//:qt.bzl", "qt_cc_binary", "qt_cc_library", "qt_cc_test", "qt_qml_module")
+
+# The prebuilt Qt for Windows has no Qt Network Authorization.
+COMPATIBLE = select({
+    "@platforms//os:windows": ["@platforms//:incompatible"],
+    "//conditions:default": [],
+})
+
+qt_cc_library(
+    name = "spotify_types",
+    srcs = [
+        "spotifyapi.cpp",
+        "spotifymodel.cpp",
+    ],
+    hdrs = [
+        "spotifyapi.h",
+        "spotifymodel.h",
+    ],
+    target_compatible_with = COMPATIBLE,
+    deps = [
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_gui",
+        "@rules_qt//:qt_network",
+        "@rules_qt//:qt_network_auth",
+        "@rules_qt//:qt_qml",
+    ],
+)
+
+qt_qml_module(
+    name = "spotify_module",
+    srcs = ["Main.qml"],
+    hdrs = [
+        "spotifyapi.h",
+        "spotifymodel.h",
+    ],
+    target_compatible_with = COMPATIBLE,
+    uri = "Spotify",
+    deps = [":spotify_types"],
+)
+
+# Link all of it: its static initialisers register the QML module.
+cc_library(
+    name = "spotify_qml",
+    srcs = [":spotify_module"],
+    includes = ["."],
+    target_compatible_with = COMPATIBLE,
+    deps = [
+        ":spotify_types",
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_qml",
+    ],
+    alwayslink = True,
+)
+
+qt_cc_binary(
+    name = "spotify",
+    srcs = ["main.cpp"],
+    target_compatible_with = COMPATIBLE,
+    deps = [
+        ":spotify_qml",
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_gui",
+        "@rules_qt//:qt_qml",
+        "@rules_qt//:qt_quick",
+        "@rules_qt//:qt_quick_controls2",
+    ],
+)
+
+qt_cc_test(
+    name = "spotify_test",
+    srcs = ["spotify_test.cpp"],
+    moc_srcs = ["spotify_test.cpp"],
+    target_compatible_with = COMPATIBLE,
+    deps = [
+        ":spotify_qml",
+        ":spotify_types",
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_qml",
+        "@rules_qt//:qt_test",
+    ],
+)

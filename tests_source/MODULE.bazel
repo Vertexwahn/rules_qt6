@@ -29,6 +29,7 @@ qt.compile(
         "qt5compat",
         "qtbase",
         "qtdeclarative",
+        "qtnetworkauth",
         "qtremoteobjects",
         "pyside6",
         "qttools",
