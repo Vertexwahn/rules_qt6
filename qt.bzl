@@ -5,6 +5,7 @@ load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
+load("//extension/qt:qt_libraries.bzl", "qt_lib_define")
 load("//extension/qt_src:macros.bzl", "QT_FROM_SOURCE", "qt_src_cc_binary", "qt_src_cc_test")
 
 _TOOLCHAIN_TYPE = "@rules_qt//tools:toolchain_type"
@@ -541,6 +542,23 @@ def _moc_metatypes(ctx, moc, tools, name, hdrs, arguments, inputs):
     )
     return metatypes
 
+def _used_metatypes(qtinfo, compilation_context):
+    """The metatypes of the Qt modules that the dependencies use, as `qt_add_qml_module` passes them to qmltyperegistrar.
+
+    With those of all modules, it warns about each class that two unrelated modules have, e.g. Qt Data Visualization
+    and Qt Graphs.
+    """
+    metatypes = qtinfo.metatypes.to_list()
+    defines = {define: None for define in compilation_context.defines.to_list()}
+    if "QT_CORE_LIB" not in defines:  # The libraries of an own BUILD file (see README.md) may have no such defines
+        return metatypes
+    return [
+        file
+        for file in metatypes
+        # E.g. qt6core_metatypes.json, or qt6core_relwithdebinfo_metatypes.json
+        if not file.basename.startswith("qt6") or qt_lib_define("Qt" + file.basename[len("qt6"):].split("_")[0]) in defines
+    ]
+
 def _qt_qml_module_impl(ctx):
     moc, moc_tools = _qt_tool(ctx, "moc")
     rcc, rcc_tools = _qt_tool(ctx, "rcc")
@@ -557,7 +575,7 @@ def _qt_qml_module_impl(ctx):
 
     # The type registrar reads the metatypes of the headers' classes.
     metatypes = _moc_metatypes(ctx, moc, moc_tools, name, ctx.files.hdrs, arguments, inputs)
-    foreign_types = qtinfo.metatypes.to_list()
+    foreign_types = _used_metatypes(qtinfo, compilation_context)
     if ctx.files.foreign_hdrs:
         foreign_types = foreign_types + [_moc_metatypes(ctx, moc, moc_tools, name + "_foreign", ctx.files.foreign_hdrs, arguments, inputs)]
 
