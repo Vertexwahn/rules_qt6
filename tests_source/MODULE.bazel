@@ -1,7 +1,7 @@
 """Builds the rules_qt test projects (../tests) with Qt built from source.
 
-This is the root module for `qt.compile`: it provides the hermetic LLVM toolchain and the
-overrides of BCR modules that Qt built from source needs (see patches/).
+This is the root module for `qt.compile`: it provides the hermetic LLVM toolchain
+that Qt built from source needs.
 
     cd tests_source && bazel test @rules_qt_tests//...
 """
@@ -39,20 +39,7 @@ use_repo(qt, "qt")
 
 # Hermetic LLVM toolchain
 
-bazel_dep(name = "llvm", version = "0.8.27")
-archive_override(
-    module_name = "llvm",
-    integrity = "sha256-5lfDF+W9QJsvAwoG9JMZC7BfRSxZBMF5GvINXFN5/tg=",
-    patch_strip = 1,
-    patches = [
-        # Until hermeticbuild/pkgutil#8 is released: on Windows hosts, re-create
-        # the macOS SDK's framework directory symlinks so <CoreFoundation/...>
-        # headers resolve when cross-compiling to darwin.
-        "//patches:llvm/windows_pkg_dir_symlinks.patch",
-    ],
-    strip_prefix = "hermetic-llvm-955eb93cf05b6bb207ac53bfa645c70ab1bdcf42",
-    urls = ["https://github.com/hermeticbuild/hermetic-llvm/archive/955eb93cf05b6bb207ac53bfa645c70ab1bdcf42.tar.gz"],
-)
+bazel_dep(name = "llvm", version = "0.8.28")
 
 # Backends built into the from-source `@llvm-project` overlay (used for
 # `--@llvm//toolchain:bootstrap_stage=stage1_from_source`).
@@ -141,14 +128,3 @@ osx.frameworks(
 # QtPrintSupport on macOS (qcocoaprintdevice.mm) uses the CUPS PPD API and
 # links -lcups; libcups.tbd is not in the default minimal sysroot.
 osx.libraries(names = ["libcups"])
-
-# Overrides of BCR modules (only the root module can override)
-
-# Fixes of the ffmpeg overlay that are not in the BCR yet (ffmpeg@7.1.1.bcr.beta.16, in review):
-# include paths of its libraries and no -lpthread probes on Windows
-single_version_override(
-    module_name = "ffmpeg",
-    patch_strip = 1,
-    patches = ["//patches:ffmpeg/overlay_fixes.patch"],
-    version = "7.1.1.bcr.beta.15",
-)

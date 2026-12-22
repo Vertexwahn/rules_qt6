@@ -184,7 +184,7 @@ Instead of fetching prebuilt binaries with `qt.install`, you can build Qt (and o
 ```starlark
 # Setup hermetic LLVM toolchain
 
-bazel_dep(name = "llvm", version = "0.8.27")
+bazel_dep(name = "llvm", version = "0.8.28")
 
 llvm = use_extension("@llvm//extensions:llvm.bzl", "llvm")
 llvm.version(llvm_version = "21.1.8")
