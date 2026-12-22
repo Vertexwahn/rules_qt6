@@ -24,8 +24,8 @@ The demo is not available on Windows, since the prebuilt Qt for Windows has no Q
 
 ## How to test?
 
-The test needs neither a Spotify account nor a network connection:
+The test of `SpotifyModel` needs neither a Spotify account nor a network connection:
 
 ```shell
-bazel test //spotify:spotify_test
+bazel test //spotify:spotify_model_test
 ```

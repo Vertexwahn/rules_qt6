@@ -75,7 +75,7 @@ ApplicationWindow {
     // #region model-view
     SpotifyModel {
         id: spotifyModel
-        spotifyApi: spotifyApi
+        accessToken: spotifyApi.accessToken
         onError: errorString => root.errorString = errorString
     }
 
@@ -129,10 +129,10 @@ ApplicationWindow {
                     }
 
                     Column {
-                        Label { 
+                        Label {
                             text: delegate.model.name
                             font.pointSize: 16
-                            font.bold: true 
+                            font.bold: true
                         }
                     }
                 }

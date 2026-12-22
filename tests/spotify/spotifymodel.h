@@ -3,30 +3,29 @@
 
 #include <QAbstractListModel>
 #include <QJsonObject>
-#include <QPointer>
+#include <QNetworkAccessManager>
+#include <QString>
 #include <QtQml/qqmlregistration.h>
-
-#include "spotifyapi.h"
 
 class SpotifyModel : public QAbstractListModel
 {
     Q_OBJECT
     QML_ELEMENT
 
-    Q_PROPERTY(SpotifyAPI* spotifyApi READ spotifyApi WRITE setSpotifyApi NOTIFY spotifyApiChanged)
+    Q_PROPERTY(QString accessToken READ accessToken WRITE setAccessToken NOTIFY accessTokenChanged)
 
 public:
     SpotifyModel(QObject *parent = nullptr);
 
-    void setSpotifyApi(SpotifyAPI* spotifyApi) {
-        if (m_spotifyApi != spotifyApi) {
-            m_spotifyApi = spotifyApi;
-            emit spotifyApiChanged();
+    void setAccessToken(const QString &accessToken) {
+        if (m_accessToken != accessToken) {
+            m_accessToken = accessToken;
+            emit accessTokenChanged();
         }
     }
 
-    SpotifyAPI* spotifyApi() const {
-        return m_spotifyApi;
+    QString accessToken() const {
+        return m_accessToken;
     }
 
     enum {
@@ -44,14 +43,15 @@ public:
     bool setArtists(const QByteArray &json);
 
 signals:
-    void spotifyApiChanged();
+    void accessTokenChanged();
     void error(const QString &errorString);
 
 public slots:
     void update();
 
 private:
-    QPointer<SpotifyAPI> m_spotifyApi;
+    QNetworkAccessManager m_network;
+    QString m_accessToken;
     QList<QJsonObject> m_artists;
 };
 

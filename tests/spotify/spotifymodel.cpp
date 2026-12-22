@@ -3,6 +3,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QUrl>
 
 SpotifyModel::SpotifyModel(QObject *parent): QAbstractListModel(parent) {}
 
@@ -42,12 +44,14 @@ QVariant SpotifyModel::data(const QModelIndex &index, int role) const {
 }
 
 void SpotifyModel::update() {
-    if (m_spotifyApi == nullptr) {
-        emit error("SpotifyModel::error: SpotifyApi is not set.");
+    if (m_accessToken.isEmpty()) {
+        emit error("SpotifyModel::error: The access token is not set.");
         return;
     }
 
-    auto reply = m_spotifyApi->getTopArtists();
+    QNetworkRequest request(QUrl("https://api.spotify.com/v1/me/top/artists?limit=10"));
+    request.setRawHeader("Authorization", "Bearer " + m_accessToken.toUtf8());
+    auto reply = m_network.get(request);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();

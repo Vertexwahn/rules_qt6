@@ -1,9 +1,8 @@
 #ifndef SPOTIFYAPI_H
 #define SPOTIFYAPI_H
 
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
 #include <QOAuth2AuthorizationCodeFlow>
+#include <QOAuthHttpServerReplyHandler>
 #include <QObject>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
@@ -14,6 +13,7 @@ class SpotifyAPI: public QObject
     QML_ELEMENT
 
     Q_PROPERTY(bool isAuthenticated READ isAuthenticated WRITE setAuthenticated NOTIFY isAuthenticatedChanged)
+    Q_PROPERTY(QString accessToken READ accessToken NOTIFY accessTokenChanged)
     Q_PROPERTY(QString clientId READ clientId WRITE setClientId NOTIFY clientIdChanged)
 
 public:
@@ -30,22 +30,24 @@ public:
         return m_isAuthenticated;
     }
 
+    // The access token for the Spotify Web API, empty before the login
+    QString accessToken() const;
+
     // By default the value of the environment variable SPOTIFY_CLIENT_ID
     QString clientId() const;
     void setClientId(const QString& clientId);
-
-    QNetworkReply* getTopArtists();
 
 public slots:
     void authorize();
 
 signals:
     void isAuthenticatedChanged();
+    void accessTokenChanged();
     void clientIdChanged();
     void error(const QString &errorString);
 
 private:
-    QNetworkAccessManager m_network;
+    QOAuthHttpServerReplyHandler m_replyHandler;
     QOAuth2AuthorizationCodeFlow m_oauth2;
     bool m_isAuthenticated;
 };

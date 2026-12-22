@@ -7,16 +7,23 @@ COMPATIBLE = select({
     "//conditions:default": [],
 })
 
+# Separate from spotify_api, since Qt Network Authorization links Qt Gui, which needs libEGL at runtime: the test of the
+# model also runs on machines without it.
 qt_cc_library(
-    name = "spotify_types",
-    srcs = [
-        "spotifyapi.cpp",
-        "spotifymodel.cpp",
+    name = "spotify_model",
+    srcs = ["spotifymodel.cpp"],
+    hdrs = ["spotifymodel.h"],
+    deps = [
+        "@rules_qt//:qt_core",
+        "@rules_qt//:qt_network",
+        "@rules_qt//:qt_qml",
     ],
-    hdrs = [
-        "spotifyapi.h",
-        "spotifymodel.h",
-    ],
+)
+
+qt_cc_library(
+    name = "spotify_api",
+    srcs = ["spotifyapi.cpp"],
+    hdrs = ["spotifyapi.h"],
     target_compatible_with = COMPATIBLE,
     deps = [
         "@rules_qt//:qt_core",
@@ -36,7 +43,10 @@ qt_qml_module(
     ],
     target_compatible_with = COMPATIBLE,
     uri = "Spotify",
-    deps = [":spotify_types"],
+    deps = [
+        ":spotify_api",
+        ":spotify_model",
+    ],
 )
 
 # Link all of it: its static initialisers register the QML module.
@@ -46,7 +56,8 @@ cc_library(
     includes = ["."],
     target_compatible_with = COMPATIBLE,
     deps = [
-        ":spotify_types",
+        ":spotify_api",
+        ":spotify_model",
         "@rules_qt//:qt_core",
         "@rules_qt//:qt_qml",
     ],
@@ -71,15 +82,12 @@ qt_cc_binary(
 )
 
 qt_cc_test(
-    name = "spotify_test",
-    srcs = ["spotify_test.cpp"],
-    moc_srcs = ["spotify_test.cpp"],
-    target_compatible_with = COMPATIBLE,
+    name = "spotify_model_test",
+    srcs = ["spotify_model_test.cpp"],
+    moc_srcs = ["spotify_model_test.cpp"],
     deps = [
-        ":spotify_qml",
-        ":spotify_types",
+        ":spotify_model",
         "@rules_qt//:qt_core",
-        "@rules_qt//:qt_qml",
         "@rules_qt//:qt_test",
     ],
 )
