@@ -133,7 +133,7 @@ the [`.bazelrc`](tests/.bazelrc) of the tests shows the settings that are used t
 Add to your `MODULE.bazel` file:
 
 ```starlark
-bazel_dep(name = "rules_qt", version = "0.1.0")
+bazel_dep(name = "rules_qt", version = "0.1.1")
 
 # Optional - selects the Qt version (default: the newest supported Qt LTS release)
 qt = use_extension("@rules_qt//extension:qt.bzl", "fetch")
@@ -194,7 +194,7 @@ register_toolchains("@llvm//toolchain:all")
 
 # Setup Qt 6
 
-bazel_dep(name = "rules_qt", version = "0.1.0")
+bazel_dep(name = "rules_qt", version = "0.1.1")
 
 qt = use_extension("@rules_qt//extension:qt.bzl", "build")
 qt.compile(

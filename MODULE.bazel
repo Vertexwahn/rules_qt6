@@ -1,6 +1,6 @@
 module(
     name = "rules_qt",
-    version = "0.1.0",
+    version = "0.1.1",
     bazel_compatibility = [">=8.0.0"],
 )
 
@@ -59,6 +59,8 @@ bazel_dep(name = "openssl", version = "3.5.9.bcr.4")
 bazel_dep(name = "pcre2", version = "10.46-DEV")
 bazel_dep(name = "protobuf", version = "34.1")
 bazel_dep(name = "package_metadata", version = "0.0.15")
+# Not used directly: the transitive rules_android 0.6.4 fails on Bazel 9 if ANDROID_HOME is set
+bazel_dep(name = "rules_android", version = "0.7.1")
 bazel_dep(name = "rules_python", version = "1.8.0")
 bazel_dep(name = "vulkan_headers", version = "1.4.349")
 bazel_dep(name = "wayland", version = "1.24.0.bcr.1")
