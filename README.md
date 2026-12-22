@@ -221,6 +221,11 @@ Once a module calls `qt.compile`, all `@rules_qt//:qt_*` libraries, rules (`qt_c
 - **Toolchain & full reference config:** Building from source requires Bazel 9+. See [`tests_source/MODULE.bazel`](tests_source/MODULE.bazel) and [`tests_source/.bazelrc`](tests_source/.bazelrc) for the complete working setup (including macOS SDK frameworks for macOS/cross-compile builds). No Linux system `apt` packages are needed.
 - **Licensing:** Every component carries `package_metadata` license metadata matching its upstream `LICENSES/` files. Note that some Qt components are **GPL-3.0-only** (no LGPL option): `qtcharts`, `qtcoap`, `qtdatavis3d`, `qtgraphs`, `qtgrpc`, `qthttpserver`, `qtlottie`, `qtmqtt`, `qtnetworkauth`, and `qtquicktimeline` (and `qtquick3d`, `qtquick3dphysics`, `qtvirtualkeyboard` are GPL-3.0 for most of their code). Requesting those components pulls GPL-3.0-only code into your build.
 
+#### Known issues
+
+- **`qtmultimedia` / `qtspeech` (`ffmpeg`):** `ffmpeg@7.1.1.bcr.beta.15` in the BCR is missing `strip_include_prefix = "/"` on its libraries (breaking FFmpeg header lookup) and fails `-lpthread` autoconf probes on Windows. Waiting on [bazelbuild/bazel-central-registry#11868](https://github.com/bazelbuild/bazel-central-registry/pull/11868) (`ffmpeg@7.1.1.bcr.beta.16`).
+- **Windows → macOS cross-compilation (`pkgutil`):** On Windows hosts, `pkgutil` extracts macOS SDK framework directory symlinks as file symlinks, so framework headers such as `<CoreFoundation/CoreFoundation.h>` fail to resolve. Waiting on [hermeticbuild/pkgutil#8](https://github.com/hermeticbuild/pkgutil/pull/8).
+
 ### Adding a new Qt version
 
 For **prebuilt Qt** (`qt.install`), generate the download paths and SHA-256 hashes:
