@@ -34,7 +34,8 @@ void SpotifyAPI::setClientId(const QString& clientId) {
 }
 
 void SpotifyAPI::authorize() {
-    if (!m_oauth2.replyHandler()) {
+    // By default there is a QOAuthOobReplyHandler, i.e. replyHandler() is not null
+    if (!qobject_cast<QOAuthHttpServerReplyHandler*>(m_oauth2.replyHandler())) {
         // The redirect URI is http://127.0.0.1:8000/ - it has to be registered in the Spotify dashboard
         auto *replyHandler = new QOAuthHttpServerReplyHandler(8000, this);
         if (!replyHandler->isListening()) {

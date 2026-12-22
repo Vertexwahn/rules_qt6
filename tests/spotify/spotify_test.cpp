@@ -30,11 +30,14 @@ private slots:
 
     void readsTheArtists()
     {
+        // One raw string per line, since moc does not support // (of the URLs) in multi-line raw strings
+        const QByteArray json =
+            R"({"items": [)"
+            R"({"name": "A", "images": [{"url": "https://example.com/a.png"}], "href": "https://example.com/a"},)"
+            R"({"name": "B", "images": []})"
+            R"(]})";
         SpotifyModel model;
-        QVERIFY(model.setArtists(R"({"items": [
-            {"name": "A", "images": [{"url": "https://example.com/a.png"}], "href": "https://example.com/a"},
-            {"name": "B", "images": []}
-        ]})"));
+        QVERIFY(model.setArtists(json));
         QCOMPARE(model.rowCount(), 2);
         QCOMPARE(model.data(model.index(0), SpotifyModel::NameRole).toString(), "A");
         QCOMPARE(model.data(model.index(0), SpotifyModel::ImageURLRole).toString(), "https://example.com/a.png");
