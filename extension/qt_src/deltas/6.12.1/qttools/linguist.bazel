@@ -1,0 +1,217 @@
+# Qt Linguist tools since Qt 6.12: src/linguist/shared became the static libraries
+# QMakeParserCumulative, TrLib and LinguistProject, and lprodump is gone.
+
+_LINGUIST_DEFINES = COMMON_LOCAL_DEFINES + [
+    "QT_NO_CAST_FROM_ASCII",
+    "QT_NO_CAST_TO_ASCII",
+]
+
+# Translation file formats, built into each tool (src/linguist/shared)
+_LINGUIST_FORMATS = [
+    "src/linguist/shared/po.cpp",
+    "src/linguist/shared/qm.cpp",
+    "src/linguist/shared/qph.cpp",
+    "src/linguist/shared/ts.cpp",
+    "src/linguist/shared/xliff.cpp",
+]
+
+_LINGUIST_SHARED_HDRS = glob(["src/linguist/shared/*.h"])
+
+qt_generate_qrc(
+    name = "qmakeparser_proparser_resources",
+    srcs = ["src/linguist/shared/qmake-parser/exclusive_builds.prf"],
+    prefix = "/qmake/override_features",
+    qrc_name = "proparser",
+    strip_prefix = "src/linguist/shared/qmake-parser",
+)
+
+# src/linguist/shared/qmake-parser/CMakeLists.txt
+cc_library(
+    name = "qmakeparser",
+    srcs = [
+        "src/linguist/shared/qmake-parser/ioutils.cpp",
+        "src/linguist/shared/qmake-parser/profileevaluator.cpp",
+        "src/linguist/shared/qmake-parser/proitems.cpp",
+        "src/linguist/shared/qmake-parser/qmakebuiltins.cpp",
+        "src/linguist/shared/qmake-parser/qmakeevaluator.cpp",
+        "src/linguist/shared/qmake-parser/qmakeglobals.cpp",
+        "src/linguist/shared/qmake-parser/qmakeparser.cpp",
+        "src/linguist/shared/qmake-parser/qmakevfs.cpp",
+        ":qmakeparser_proparser_resources",
+    ] + select({
+        "@platforms//os:windows": ["src/linguist/shared/qmake-parser/registry.cpp"],
+        "//conditions:default": [],
+    }),
+    hdrs = glob(["src/linguist/shared/qmake-parser/*.h"]),
+    copts = common_copts + ["-std=gnu++20"],
+    defines = [
+        "PROEVALUATOR_CUMULATIVE",
+        "PROEVALUATOR_DEBUG",
+        "PROEVALUATOR_INIT_PROPS",
+    ],
+    includes = ["src/linguist/shared/qmake-parser"],
+    local_defines = _LINGUIST_DEFINES + [
+        "QMAKE_BUILTIN_PRFS",
+        "QMAKE_OVERRIDE_PRFS",
+        "QT_USE_QSTRINGBUILDER",
+    ],
+    deps = [
+        ":tools_private",
+        "@qtbase//:core",
+    ],
+)
+
+# src/linguist/shared/trlib/CMakeLists.txt
+cc_library(
+    name = "trlib",
+    srcs = [
+        "src/linguist/shared/numerus.cpp",
+        "src/linguist/shared/simtexth.cpp",
+        "src/linguist/shared/translator.cpp",
+        "src/linguist/shared/translatormessage.cpp",
+        "src/linguist/shared/trlib/cpp.cpp",
+        "src/linguist/shared/trlib/java.cpp",
+        "src/linguist/shared/trlib/merge.cpp",
+        "src/linguist/shared/trlib/metastrings.cpp",
+        "src/linguist/shared/trlib/python.cpp",
+        "src/linguist/shared/trlib/qdeclarative.cpp",
+        "src/linguist/shared/trlib/trparser.cpp",
+        "src/linguist/shared/trlib/ui.cpp",
+        "src/linguist/shared/xmlparser.cpp",
+    ],
+    hdrs = _LINGUIST_SHARED_HDRS + glob(["src/linguist/shared/trlib/*.h"]),
+    copts = common_copts + ["-std=gnu++20"],
+    includes = [
+        "src/linguist/shared",
+        "src/linguist/shared/trlib",
+    ],
+    local_defines = _LINGUIST_DEFINES,
+    deps = [
+        ":tools_private",
+        "@qtbase//:core",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+# src/linguist/shared/linguistproject/CMakeLists.txt
+cc_library(
+    name = "linguistproject",
+    srcs = [
+        "src/linguist/shared/linguistproject/projectdescriptionreader.cpp",
+        "src/linguist/shared/linguistproject/projectprocessor.cpp",
+        "src/linguist/shared/linguistproject/projsongenerator.cpp",
+        "src/linguist/shared/linguistproject/qrcreader.cpp",
+    ],
+    hdrs = glob(["src/linguist/shared/linguistproject/*.h"]),
+    copts = common_copts + ["-std=gnu++20"],
+    includes = [
+        "src/linguist/shared",
+        "src/linguist/shared/linguistproject",
+    ],
+    local_defines = _LINGUIST_DEFINES,
+    deps = [
+        ":qmakeparser",
+        ":trlib",
+        "@qtbase//:core",
+    ],
+)
+
+qt_cc_binary(
+    name = "lupdate",
+    srcs = _LINGUIST_FORMATS + ["src/linguist/lupdate/main.cpp"],
+    hdrs = _LINGUIST_SHARED_HDRS + glob(["src/linguist/lupdate/*.h"]),
+    copts = common_copts + ["-std=gnu++20"],
+    defines = _LINGUIST_DEFINES,
+    includes = ["src/linguist/shared"],
+    moc_hdrs = [],
+    moc_srcs = [],
+    deps = [
+        ":linguistproject",
+        ":tools_private",
+        ":trlib",
+        "@qtbase//:core",
+    ],
+)
+
+qt_cc_binary(
+    name = "lrelease",
+    srcs = _LINGUIST_FORMATS + [
+        "src/linguist/lrelease/main.cpp",
+        "src/linguist/shared/numerus.cpp",
+        "src/linguist/shared/releasehelper.cpp",
+        "src/linguist/shared/translator.cpp",
+        "src/linguist/shared/translatormessage.cpp",
+        "src/linguist/shared/validator.cpp",
+        "src/linguist/shared/xmlparser.cpp",
+    ],
+    hdrs = _LINGUIST_SHARED_HDRS,
+    copts = common_copts + ["-std=gnu++20"],
+    defines = _LINGUIST_DEFINES + ["LINGUIST_CONSOLE_APPLICATION"],
+    includes = ["src/linguist/shared"],
+    moc_hdrs = [],
+    moc_srcs = [],
+    deps = [
+        ":linguistproject",
+        "@qtbase//:core",
+    ],
+)
+
+qt_cc_binary(
+    name = "lconvert",
+    srcs = _LINGUIST_FORMATS + [
+        "src/linguist/lconvert/main.cpp",
+        "src/linguist/shared/numerus.cpp",
+        "src/linguist/shared/translator.cpp",
+        "src/linguist/shared/translatormessage.cpp",
+        "src/linguist/shared/xmlparser.cpp",
+    ],
+    hdrs = _LINGUIST_SHARED_HDRS,
+    copts = common_copts + ["-std=gnu++20"],
+    defines = _LINGUIST_DEFINES,
+    includes = ["src/linguist/shared"],
+    moc_hdrs = [],
+    moc_srcs = [],
+    deps = [
+        ":tools_private",
+        "@qtbase//:core",
+    ],
+)
+
+qt_cc_binary(
+    name = "lrelease_pro",
+    srcs = [
+        "src/linguist/lrelease-pro/main.cpp",
+        "src/linguist/shared/qm.cpp",
+        "src/linguist/shared/releasehelper.cpp",
+        "src/linguist/shared/ts.cpp",
+        "src/linguist/shared/validator.cpp",
+    ],
+    hdrs = _LINGUIST_SHARED_HDRS,
+    copts = common_copts + ["-std=gnu++20"],
+    defines = _LINGUIST_DEFINES + ["LINGUIST_CONSOLE_APPLICATION"],
+    includes = ["src/linguist/shared"],
+    moc_hdrs = [],
+    moc_srcs = [],
+    deps = [
+        ":linguistproject",
+        "@qtbase//:core",
+    ],
+)
+
+qt_cc_binary(
+    name = "lupdate_pro",
+    srcs = [
+        "src/linguist/lupdate-pro/main.cpp",
+        "src/linguist/shared/ts.cpp",
+    ],
+    hdrs = _LINGUIST_SHARED_HDRS,
+    copts = common_copts + ["-std=gnu++20"],
+    defines = _LINGUIST_DEFINES,
+    includes = ["src/linguist/shared"],
+    moc_hdrs = [],
+    moc_srcs = [],
+    deps = [
+        ":linguistproject",
+        "@qtbase//:core",
+    ],
+)

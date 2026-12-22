@@ -1,0 +1,24 @@
+# Qt 6.12 compiles the 2D shaders (qt_internal_add_shaders(Graphs "graphsshaders2D") in
+# src/CMakeLists.txt) instead of shipping .qsb files.
+qt_qsb(
+    name = "graphsshaders2D_res",
+    srcs = [
+        "src/graphs2d/data/gridshader.frag",
+        "src/graphs2d/data/gridshader.vert",
+        "src/graphs2d/data/lineshaderhorizontal.frag",
+        "src/graphs2d/data/lineshaderhorizontal.vert",
+        "src/graphs2d/data/lineshadervertical.frag",
+        "src/graphs2d/data/lineshadervertical.vert",
+        "src/graphs2d/data/tickershader.frag",
+        "src/graphs2d/data/tickershader.vert",
+        "src/graphs2d/data/tickershaderhorizontal.frag",
+        "src/graphs2d/data/tickershaderhorizontal.vert",
+    ],
+    batchable = True,
+    multiview = True,
+    optimized = True,
+    prefix = "/shaders",
+    qrc_name = "graphsshaders2D",
+    silent = True,
+    strip_prefix = "src/graphs2d/data",
+)

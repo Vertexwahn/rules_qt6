@@ -1,0 +1,48 @@
+# Qt built from source needs the hermetic LLVM toolchain and no auto-detected C++ toolchain
+common --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+common --repo_env=ANDROID_HOME=
+common --incompatible_strict_action_env
+common --incompatible_enable_cc_toolchain_resolution
+common --@llvm//config:experimental_stub_libgcc_s=False
+common --features=system_include_paths
+common --experimental_platform_in_output_dir
+common --macos_minimum_os=14.0
+common --downloader_config=bazel_downloader.cfg
+common --enable_platform_specific_config
+
+# Qt sources (repositories of the `build` extension: rules_qt++build+qt*, ...) get
+# -Wno-thread-safety-analysis; all other external code is compiled without warnings
+common --per_file_copt=external/rules_qt[+][+]build[+](qt|pyside6|shiboken6)[^/]*/.*@-Wno-thread-safety-analysis
+common --host_per_file_copt=external/rules_qt[+][+]build[+](qt|pyside6|shiboken6)[^/]*/.*@-Wno-thread-safety-analysis
+common --per_file_copt=.*external/(?!rules_qt[+][+]build[+](qt|pyside6|shiboken6))[^/]+/.*@-w
+common --host_per_file_copt=.*external/(?!rules_qt[+][+]build[+](qt|pyside6|shiboken6))[^/]+/.*@-w
+
+# Pin glibc on Linux (see platforms/BUILD.bazel)
+build:linux --platforms=//platforms:linux
+
+common --action_env=LC_CTYPE=C.UTF-8
+common --host_action_env=LC_CTYPE=C.UTF-8
+common:linux --action_env=PATH=/bin:/usr/bin:/usr/local/bin
+common:linux --host_action_env=PATH=/bin:/usr/bin:/usr/local/bin
+common:macos --action_env=PATH=/bin:/usr/bin:/usr/local/bin
+common:macos --host_action_env=PATH=/bin:/usr/bin:/usr/local/bin
+
+build:windows --features=compiler_param_file
+
+# On Windows hosts cross-compiling Linux/macOS targets, rules_cc refuses to use
+# linker @params files for nodeps dynamic libraries (implicit cc_library .so /
+# .dylib outputs, e.g. @openssl//:crypto) when interface shared objects
+# (.ifso/.tbd) are enabled, causing large links to exceed CreateProcessW's
+# 32767-char limit. Disabling interface shared objects sets interface_output to
+# None so rules_cc always splits linker command lines into @params files without
+# patching rules_cc. (rules_cc 0.2.29 already uses param files for
+# cc_shared_library; this flag covers the remaining nodeps dynamic library case.)
+build:windows --nointerface_shared_objects
+build:windows --host_per_file_copt=external/rules_(bison|m4)[^/]*/.*@-fms-extensions,-D_MODE_T_,-D_PID_T_,-D_SSIZE_T_DEFINED,-D_GL_M4_SYS_TYPES_H,-D_GL_EXTERN_INLINE_STDHEADER_BUG
+build:windows --per_file_copt=external/rules_(bison|m4)[^/]*/.*@-fms-extensions,-D_MODE_T_,-D_PID_T_,-D_SSIZE_T_DEFINED,-D_GL_M4_SYS_TYPES_H,-D_GL_EXTERN_INLINE_STDHEADER_BUG
+
+
+test --test_env=QT_FORCE_STDERR_LOGGING=1
+test --test_output=errors
+
+try-import %workspace%/user.bazelrc

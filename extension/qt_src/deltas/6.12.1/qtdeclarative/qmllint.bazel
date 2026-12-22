@@ -1,0 +1,68 @@
+# QmlLintPrivate (src/qmllint/CMakeLists.txt): the linter moved out of QmlCompiler in Qt 6.12
+qt_depends_header(
+    name = "qmllintprivate_depends_h",
+    out = "generated_exports/QtQmlLintDepends",
+    dep_modules = [
+        "QtCore",
+        "QtQmlCompiler",
+        "QtQmlDom",
+        "QtQmlToolingSettingsPrivate",
+    ],
+)
+
+qt_sync_headers(
+    name = "qmllintprivate_sync_headers",
+    hdrs = glob(["src/qmllint/*.h"]),
+    generated_public_hdrs = [":qmllintprivate_depends_h"],
+    internal_module = True,
+    module_name = "QtQmlLint",
+    source_dir = "src/qmllint",
+    version = QT_VERSION,
+    deps = [
+        ":qmlcompiler_sync_headers",
+        ":qmldom_sync_headers",
+        ":qmltoolingsettings_sync_headers",
+        "@qtbase//:core_sync_headers",
+    ],
+)
+
+qt_internal_library(
+    name = "qmllintprivate",
+    srcs = glob(["src/qmllint/*.cpp"]),
+    hdrs = glob(["src/qmllint/*.h"]),
+    copts = common_copts,
+    create_shared = False,
+    defines = ["QT_QMLLINT_LIB"],
+    includes = ["src/qmllint"],
+    local_defines = common_local_defines + [
+        "QT_BUILD_QMLLINT_LIB",
+        "QT_QMLCOMPILER_LIB",
+        "QT_QMLDOM_LIB",
+        "QT_QMLTOOLINGSETTINGS_LIB",
+        "QT_QML_LIB",
+        "QT_STATIC",
+    ],
+    deps = [
+        ":qml",
+        ":qmlcompiler",
+        ":qmldom",
+        ":qmllintprivate_sync_headers",
+        ":qmltoolingsettings",
+        "@qtbase//:core",
+    ],
+)
+
+cc_binary(
+    name = "qmllint",
+    srcs = ["tools/qmllint/main.cpp"],
+    applicable_licenses = [":license_gpl3_except"],
+    copts = common_copts,
+    local_defines = common_local_defines,
+    deps = [
+        ":qml",
+        ":qmlcompiler",
+        ":qmllintprivate",
+        ":qmltoolingsettings",
+        "@qtbase//:core",
+    ],
+)

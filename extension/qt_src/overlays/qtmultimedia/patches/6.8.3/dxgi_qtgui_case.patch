@@ -1,0 +1,11 @@
+--- a/src/plugins/multimedia/ffmpeg/qffmpegscreencapture_dxgi.cpp
++++ b/src/plugins/multimedia/ffmpeg/qffmpegscreencapture_dxgi.cpp
+@@ -6,7 +6,7 @@
+ #include "qabstractvideobuffer.h"
+ #include <private/qmultimediautils_p.h>
+ #include <private/qvideoframe_p.h>
+-#include <qtgui/qscreen_platform.h>
++#include <QtGui/qscreen_platform.h>
+ #include "qvideoframe.h"
+ 
+ #include <qloggingcategory.h>

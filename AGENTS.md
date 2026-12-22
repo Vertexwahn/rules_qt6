@@ -51,9 +51,33 @@ Once the user closes the window, the application will end.
 
 To test another supported Qt version (see `extension/qt_versions.bzl`), change the version in `qt.install(version = ...)` of `tests/MODULE.bazel`.
 
+### Testing source builds (`qt.compile`)
+
+To test building Qt from source (using the hermetic LLVM toolchain), run from `tests_source`:
+
+```shell
+cd tests_source
+bazel test @rules_qt_tests//... //licenses:all
+bazel run @rules_qt_tests//version_test:version_test
+```
+
+To test another source-build Qt version (see `extension/qt_src/versions.bzl`), change `version` in `qt.compile(...)` of `tests_source/MODULE.bazel`.
+
 ## Adding a Qt version
+
+### Prebuilt (`qt.install`)
 
 `python3 extension/versions/generate.py <version>` generates `extension/versions/<version>.bzl` (download paths and SHA-256 of all Qt archives).
 Afterwards, add the version to `extension/qt_versions.bzl` (and update `DEFAULT_QT_VERSION` for a new LTS release).
 Update the Qt versions (`qt`) in the CI matrix (`.github/workflows/bazel_build.yml`) and in `tests/MODULE.bazel` accordingly.
-Only LTS releases of Qt are supported.
+Only LTS releases of Qt are supported for `qt.install`.
+
+### From source (`qt.compile`)
+
+`qt.compile` supports LTS releases plus releases shipped by supported major Linux distributions (e.g., 6.10.2 for Ubuntu 26.04 / Fedora 44).
+
+1. Run `python3 extension/qt_src/generate_sources.py <version>` to generate `extension/qt_src/sources/<version>.bzl`.
+2. Load and register the new version in `SOURCES` in `extension/qt_src/versions.bzl`.
+3. Run `python3 extension/qt_src/check_drift.py <version> --suggest` to see how the source tree differs from the base overlay (6.10.2).
+4. Add `extension/qt_src/deltas/<version>.bzl` (and any needed snippets under `extension/qt_src/deltas/<version>/<component>/`), register it in `DELTAS` in `extension/qt_src/versions.bzl`, and verify `check_drift.py <version>` reports 0 missing files.
+5. Verify `cd tests_source && bazel test @rules_qt_tests//... //licenses:all` and add the version to the `test_source` matrix in `.github/workflows/bazel_build.yml`.

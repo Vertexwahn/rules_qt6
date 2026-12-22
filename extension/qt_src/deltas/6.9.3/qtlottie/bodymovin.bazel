@@ -1,0 +1,76 @@
+# Qt 6.8.3 qtlottie (BodymovinPrivate + lottieqtplugin)
+
+BODYMOVIN_HEADERS = glob(["src/bodymovin/*.h"])
+
+qt_module_headers(
+    name = "bodymovin_headers",
+    hdrs = BODYMOVIN_HEADERS,
+    internal_module = True,
+    module_name = "Bodymovin",
+)
+
+qt_internal_library(
+    name = "bodymovin",
+    srcs = glob(["src/bodymovin/*.cpp"]),
+    hdrs = BODYMOVIN_HEADERS,
+    dynamic_deps = [
+        "@qtbase//:gui_shared",
+        "@qtbase//:core_shared",
+    ],
+    includes = ["src/bodymovin"],
+    local_defines = ["BODYMOVIN_LIBRARY"],
+    deps = [
+        ":bodymovin_headers",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+    ],
+)
+
+qt_qml_module(
+    name = "lottie",
+    srcs = [
+        "src/imports/lottieanimation.cpp",
+        "src/imports/rasterrenderer/batchrenderer.cpp",
+        "src/imports/rasterrenderer/lottierasterrenderer.cpp",
+    ],
+    hdrs = [
+        "src/imports/lottieanimation.h",
+        "src/imports/rasterrenderer/batchrenderer.h",
+        "src/imports/rasterrenderer/lottierasterrenderer.h",
+    ],
+    create_shared = True,
+    dynamic_deps = [
+        ":bodymovin_shared",
+        "@qtdeclarative//:quick_shared",
+        "@qtdeclarative//:qmlmeta_shared",
+        "@qtdeclarative//:qmlmodels_shared",
+        "@qtdeclarative//:qmlworkerscript_shared",
+        "@qtdeclarative//:qml_shared",
+        "@qtbase//:gui_shared",
+        "@qtbase//:network_shared",
+        "@qtbase//:core_shared",
+    ] + select({
+        "@platforms//os:windows": [],
+        "//conditions:default": ["@qtbase//:dbus_shared"],
+    }),
+    import_name = "Qt.labs.lottieqt",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = [
+        "src/imports",
+        "src/imports/rasterrenderer",
+    ],
+    moc_hdrs = [
+        "src/imports/lottieanimation.h",
+        "src/imports/rasterrenderer/batchrenderer.h",
+    ],
+    plugin_class_name = "BodymovinPlugin",
+    plugin_target = "lottieqtplugin",
+    qml_depends = ["QtQuick auto"],
+    deps = [
+        ":bodymovin",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+)

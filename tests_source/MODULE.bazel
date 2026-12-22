@@ -1,0 +1,130 @@
+"""Builds the rules_qt test projects (../tests) with Qt built from source.
+
+This is the root module for `qt.compile`: it provides the hermetic LLVM toolchain
+that Qt built from source needs.
+
+    cd tests_source && bazel test @rules_qt_tests//...
+"""
+
+module(name = "rules_qt_tests_source")
+
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "package_metadata", version = "0.0.15")
+bazel_dep(name = "rules_python", version = "1.8.0")
+bazel_dep(name = "rules_qt")
+local_path_override(
+    module_name = "rules_qt",
+    path = "..",
+)
+
+bazel_dep(name = "rules_qt_tests")
+local_path_override(
+    module_name = "rules_qt_tests",
+    path = "../tests",
+)
+
+qt = use_extension("@rules_qt//extension:qt.bzl", "build")
+qt.compile(
+    components = [
+        "qt5compat",
+        "qtbase",
+        "qtdeclarative",
+        "qtremoteobjects",
+        "pyside6",
+        "qttools",
+    ],
+    version = "6.12.1",
+)
+use_repo(qt, "qt")
+
+# Hermetic LLVM toolchain
+
+bazel_dep(name = "llvm", version = "0.8.28")
+
+# Backends built into the from-source `@llvm-project` overlay (used for
+# `--@llvm//toolchain:bootstrap_stage=stage1_from_source`).
+# The prebuilt cross-compiler always has every backend, so this list does not
+# limit which `--platforms` we can compile for; it should mirror the CPUs we
+# ship (amd64 + arm64 across Linux/macOS/Windows).
+llvm = use_extension("@llvm//extensions:llvm.bzl", "llvm")
+llvm.version(llvm_version = "21.1.8")
+llvm.configure(
+    targets = [
+        "AArch64",
+        "X86",
+    ],
+)
+use_repo(llvm, "llvm-project")
+
+register_toolchains("@llvm//toolchain:all")
+
+# Lets py_test run on the host execution platform (see platforms/BUILD.bazel).
+register_toolchains("//platforms:test_toolchain")
+
+# WebKit and JavaScriptCore (QtWebView's macOS plugin) are symlinks into
+# System/Cryptexes/OS in the macOS 26 SDK; upstream hermetic-llvm extracts the
+# link targets too, so they resolve in the darwin sandbox.
+osx = use_extension("@llvm//extensions:osx.bzl", "osx")
+osx.frameworks(
+    names = [
+        "AVFAudio",
+        "AVFoundation",
+        "AVRouting",
+        "Accelerate",
+        "AppKit",
+        "ApplicationServices",
+        "AudioToolbox",
+        "AudioUnit",
+        "CFNetwork",
+        "Carbon",
+        "CloudKit",
+        "Cocoa",
+        "ColorSync",
+        "CoreAudio",
+        "CoreAudioTypes",
+        "CoreBluetooth",
+        "CoreData",
+        "CoreFoundation",
+        "CoreGraphics",
+        "CoreHaptics",
+        "CoreImage",
+        "CoreLocation",
+        "CoreMIDI",
+        "CoreMedia",
+        "CoreServices",
+        "CoreText",
+        "CoreVideo",
+        "DiskArbitration",
+        "FontServices",
+        "ForceFeedback",
+        "Foundation",
+        "GameController",
+        "IOBluetooth",
+        "IOKit",
+        "IOSurface",
+        "JavaScriptCore",
+        "ImageIO",
+        "Kernel",
+        "MediaToolbox",
+        "Metal",
+        "MetalKit",
+        "ModelIO",
+        "Network",
+        "OSLog",
+        "OpenGL",
+        "PCSC",
+        "PrintCore",
+        "QuartzCore",
+        "Security",
+        "Symbols",
+        "SystemConfiguration",
+        "UniformTypeIdentifiers",
+        "VideoToolbox",
+        "WebKit",
+        "_LocationEssentials",
+    ],
+)
+
+# QtPrintSupport on macOS (qcocoaprintdevice.mm) uses the CUPS PPD API and
+# links -lcups; libcups.tbd is not in the default minimal sysroot.
+osx.libraries(names = ["libcups"])

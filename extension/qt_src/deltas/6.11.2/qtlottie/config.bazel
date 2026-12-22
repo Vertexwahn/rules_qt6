@@ -1,0 +1,7 @@
+qt_config_header(
+    name = "lottie_config",
+    out = "qtlottie-config_p.h",
+    content = """#pragma once
+#define QT_FEATURE_lottie_network 1
+""",
+)

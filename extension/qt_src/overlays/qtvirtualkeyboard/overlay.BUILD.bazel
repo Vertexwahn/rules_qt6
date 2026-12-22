@@ -1,0 +1,734 @@
+load("//:version.bzl", "QT_VERSION_MAJOR_MINOR")
+load(
+    "@qt//:qt.bzl",
+    "qt_cc_library",
+    "qt_config_header",
+    "qt_export_header",
+    "qt_generate_qrc",
+    "qt_module_headers",
+    "qt_plugin",
+    "qt_qml_module",
+)
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@qt//:qt_license.bzl", "qt_license")
+
+package(
+    default_applicable_licenses = [":license"],
+    default_visibility = ["//visibility:public"],
+)
+
+qt_license(
+    name = "license",
+    kinds = ["@package_metadata//licenses/spdx:GPL-3.0-only"],
+    text = "LICENSES/GPL-3.0-only.txt",
+)
+
+qt_license(
+    name = "license_openwnn",
+    kinds = ["@package_metadata//licenses/spdx:Apache-2.0"],
+    text = "src/plugins/openwnn/3rdparty/openwnn/NOTICE",
+)
+
+qt_license(
+    name = "license_pinyin",
+    kinds = ["@package_metadata//licenses/spdx:Apache-2.0"],
+    text = "src/plugins/pinyin/3rdparty/pinyin/NOTICE",
+)
+
+qt_license(
+    name = "license_tcime",
+    kinds = [
+        "@package_metadata//licenses/spdx:Apache-2.0",
+        "@package_metadata//licenses/spdx:BSD-3-Clause",
+    ],
+    text = "src/plugins/tcime/3rdparty/tcime/COPYING",
+)
+
+# ============================================================================
+# Qt6VirtualKeyboard (QtQuick.VirtualKeyboard.Core)
+# ============================================================================
+
+qt_export_header(
+    name = "virtualkeyboard_export",
+    module_Header = "VirtualKeyboard",
+    module_name = "virtualkeyboard",
+)
+
+qt_config_header(
+    name = "virtualkeyboard_config",
+    out = "qtvirtualkeyboard-config.h",
+    content = """#pragma once
+#define QT_FEATURE_vkb_record_trace_input -1
+#define QT_FEATURE_vkb_arrow_keynavigation -1
+#define QT_FEATURE_vkb_desktop 1
+#define QT_FEATURE_vkb_layouts 1
+#define QT_FEATURE_vkb_no_builtin_style -1
+#define QT_FEATURE_vkb_retro_style -1
+#define QT_FEATURE_vkb_default_style 1
+#define QT_FEATURE_vkb_bundle_cerence -1
+#define QT_FEATURE_vkb_bundle_cerence_hwr -1
+#define QT_FEATURE_vkb_bundle_cerence_xt9 -1
+#define QT_FEATURE_vkb_cerence_xt9_debug -1
+#define QT_FEATURE_vkb_cerence_xt9_9key_layouts -1
+#define QT_FEATURE_vkb_cerence_static -1
+""",
+)
+
+qt_config_header(
+    name = "virtualkeyboard_private_config",
+    out = "qtvirtualkeyboard-config_p.h",
+    content = """#pragma once
+#include "qtvirtualkeyboard-config.h"
+#define QT_FEATURE_vkb_sensitive_debug -1
+#define QT_FEATURE_cerence_sdk -1
+#define QT_FEATURE_cerence_hwr -1
+#define QT_FEATURE_cerence_hwr_alphabetic -1
+#define QT_FEATURE_cerence_hwr_cjk -1
+#define QT_FEATURE_cerence_xt9 -1
+#define QT_FEATURE_system_hunspell -1
+#define QT_FEATURE_3rdparty_hunspell -1
+#define QT_FEATURE_hunspell -1
+#define QT_FEATURE_openwnn 1
+#define QT_FEATURE_myscript -1
+#define QT_FEATURE_pinyin 1
+#define QT_FEATURE_vkb_no_bundle_pinyin -1
+#define QT_FEATURE_tcime 1
+#define QT_FEATURE_vkb_no_bundle_tcime -1
+#define QT_FEATURE_zhuyin 1
+#define QT_FEATURE_cangjie 1
+#define QT_FEATURE_hangul 1
+#define QT_FEATURE_thai 1
+#define QT_FEATURE_example_hwr -1
+""",
+)
+
+VIRTUALKEYBOARD_HEADERS = [
+    "src/virtualkeyboard/abstractinputpanel_p.h",
+    "src/virtualkeyboard/appinputpanel_p.h",
+    "src/virtualkeyboard/appinputpanel_p_p.h",
+    "src/virtualkeyboard/desktopinputpanel_p.h",
+    "src/virtualkeyboard/desktopinputselectioncontrol_p.h",
+    "src/virtualkeyboard/enterkeyaction_p.h",
+    "src/virtualkeyboard/enterkeyactionattachedtype_p.h",
+    "src/virtualkeyboard/fallbackinputmethod_p.h",
+    "src/virtualkeyboard/gesturerecognizer_p.h",
+    "src/virtualkeyboard/handwritinggesturerecognizer_p.h",
+    "src/virtualkeyboard/inputmethod_p.h",
+    "src/virtualkeyboard/inputmethod_p_p.h",
+    "src/virtualkeyboard/inputselectionhandle_p.h",
+    "src/virtualkeyboard/inputview_p.h",
+    "src/virtualkeyboard/plaininputmethod_p.h",
+    "src/virtualkeyboard/platforminputcontext_p.h",
+    "src/virtualkeyboard/qvirtualkeyboard_global.h",
+    "src/virtualkeyboard/qvirtualkeyboard_global_p.h",
+    "src/virtualkeyboard/qvirtualkeyboard_namespace.h",
+    "src/virtualkeyboard/qvirtualkeyboardabstractinputmethod.h",
+    "src/virtualkeyboard/qvirtualkeyboardabstractinputmethod_p.h",
+    "src/virtualkeyboard/qvirtualkeyboarddictionary.h",
+    "src/virtualkeyboard/qvirtualkeyboarddictionarymanager.h",
+    "src/virtualkeyboard/qvirtualkeyboardfeatures_namespace_p.h",
+    "src/virtualkeyboard/qvirtualkeyboardinputcontext.h",
+    "src/virtualkeyboard/qvirtualkeyboardinputcontext_p.h",
+    "src/virtualkeyboard/qvirtualkeyboardinputengine.h",
+    "src/virtualkeyboard/qvirtualkeyboardnamespace_p.h",
+    "src/virtualkeyboard/qvirtualkeyboardobserver.h",
+    "src/virtualkeyboard/qvirtualkeyboardselectionlistmodel.h",
+    "src/virtualkeyboard/qvirtualkeyboardtrace.h",
+    "src/virtualkeyboard/recursivemethodguard_p.h",
+    "src/virtualkeyboard/settings_p.h",
+    "src/virtualkeyboard/shadowinputcontext_p.h",
+    "src/virtualkeyboard/shifthandler_p.h",
+    "src/virtualkeyboard/virtualkeyboard_p.h",
+    "src/virtualkeyboard/virtualkeyboardattachedtype_p.h",
+    "src/virtualkeyboard/virtualkeyboarddebug_p.h",
+]
+
+qt_module_headers(
+    name = "virtualkeyboard_headers",
+    hdrs = VIRTUALKEYBOARD_HEADERS,
+    extra_deps = [
+        ":virtualkeyboard_config",
+        ":virtualkeyboard_export",
+        ":virtualkeyboard_private_config",
+    ],
+    extra_hdrs = [":virtualkeyboard_config"],
+    extra_private_hdrs = [":virtualkeyboard_private_config"],
+    module_name = "VirtualKeyboard",
+)
+
+qt_qml_module(
+    name = "virtualkeyboard",
+    srcs = [
+        "src/virtualkeyboard/abstractinputpanel.cpp",
+        "src/virtualkeyboard/appinputpanel.cpp",
+        "src/virtualkeyboard/desktopinputpanel.cpp",
+        "src/virtualkeyboard/desktopinputselectioncontrol.cpp",
+        "src/virtualkeyboard/enterkeyaction.cpp",
+        "src/virtualkeyboard/enterkeyactionattachedtype.cpp",
+        "src/virtualkeyboard/fallbackinputmethod.cpp",
+        "src/virtualkeyboard/gesturerecognizer.cpp",
+        "src/virtualkeyboard/handwritinggesturerecognizer.cpp",
+        "src/virtualkeyboard/inputmethod.cpp",
+        "src/virtualkeyboard/inputselectionhandle.cpp",
+        "src/virtualkeyboard/inputview.cpp",
+        "src/virtualkeyboard/plaininputmethod.cpp",
+        "src/virtualkeyboard/platforminputcontext.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardabstractinputmethod.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardabstractinputmethod_p.cpp",
+        "src/virtualkeyboard/qvirtualkeyboarddictionary.cpp",
+        "src/virtualkeyboard/qvirtualkeyboarddictionarymanager.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardinputcontext.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardinputcontext_p.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardinputengine.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardobserver.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardselectionlistmodel.cpp",
+        "src/virtualkeyboard/qvirtualkeyboardtrace.cpp",
+        "src/virtualkeyboard/settings.cpp",
+        "src/virtualkeyboard/shadowinputcontext.cpp",
+        "src/virtualkeyboard/shifthandler.cpp",
+        "src/virtualkeyboard/virtualkeyboard.cpp",
+        "src/virtualkeyboard/virtualkeyboardattachedtype.cpp",
+    ],
+    hdrs = VIRTUALKEYBOARD_HEADERS,
+    import_name = "QtQuick.VirtualKeyboard.Core",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/virtualkeyboard"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_BUILD_VIRTUALKEYBOARD_LIB",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+        "QT_VIRTUALKEYBOARD_DESKTOP",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_CorePlugin",
+    plugin_target = "virtualkeyboardplugin",
+    deps = [
+        ":virtualkeyboard_config",
+        ":virtualkeyboard_export",
+        ":virtualkeyboard_headers",
+        ":virtualkeyboard_private_config",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+    create_shared = True,
+    dynamic_deps = [
+        "@qtdeclarative//:quick_shared",
+        "@qtdeclarative//:qmlmeta_shared",
+        "@qtdeclarative//:qmlmodels_shared",
+        "@qtdeclarative//:qmlworkerscript_shared",
+        "@qtdeclarative//:qml_shared",
+        "@qtbase//:gui_shared",
+        "@qtbase//:dbus_shared",
+        "@qtbase//:network_shared",
+        "@qtbase//:core_shared",
+    ],
+)
+
+# ============================================================================
+# QtQuick.VirtualKeyboard.Settings
+# ============================================================================
+
+qt_qml_module(
+    name = "virtualkeyboardsettings",
+    srcs = ["src/settings/qquickvirtualkeyboardsettings.cpp"],
+    hdrs = ["src/settings/qquickvirtualkeyboardsettings_p.h"],
+    import_name = "QtQuick.VirtualKeyboard.Settings",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/settings"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+        "QT_VIRTUALKEYBOARD_DEFAULT_LAYOUTS_DIR=\\\"qrc:/qt-project.org/imports/QtQuick/VirtualKeyboard/Layouts\\\"",
+        "QT_VIRTUALKEYBOARD_DEFAULT_STYLE=\\\"default\\\"",
+    ],
+    plugin_class_name = "QtQuick_VirtualKeyboard_SettingsPlugin",
+    plugin_target = "qtvkbsettingsplugin",
+    past_major_versions = ["1", "2"],
+    deps = [
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+)
+
+# ============================================================================
+# QtQuick.VirtualKeyboard.Components
+# ============================================================================
+
+qt_qml_module(
+    name = "qtvkbcomponents",
+    import_name = "QtQuick.VirtualKeyboard.Components",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_ComponentsPlugin",
+    plugin_target = "qtvkbcomponentsplugin",
+    qml_files = glob(["src/components/*.qml"]),
+    strip_prefix = "src/components",
+    deps = [
+        ":virtualkeyboard",
+        ":virtualkeyboardsettings",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+)
+
+# ============================================================================
+# QtQuick.VirtualKeyboard.Layouts
+# ============================================================================
+
+qt_generate_qrc(
+    name = "vkb_layouts_qrc",
+    srcs = glob([
+        "src/layouts/**/*.qml",
+        "src/layouts/**/*.fallback",
+    ]),
+    prefix = "/qt-project.org/imports/QtQuick/VirtualKeyboard/Layouts",
+    strip_prefix = "src/layouts",
+)
+
+qt_qml_module(
+    name = "qtvkblayouts",
+    srcs = [":vkb_layouts_qrc"],
+    import_name = "QtQuick.VirtualKeyboard.Layouts",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_LayoutsPlugin",
+    plugin_target = "qtvkblayoutsplugin",
+    deps = [
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+# ============================================================================
+# QtQuick.VirtualKeyboard.Styles.Builtin & QtQuick.VirtualKeyboard.Styles
+# ============================================================================
+
+qt_generate_qrc(
+    name = "vkb_default_style_qrc",
+    srcs = glob(["src/styles/builtin/default/**"]),
+    prefix = "/qt-project.org/imports/QtQuick/VirtualKeyboard/Styles/Builtin/default",
+    qrc_name = "virtualkeyboard_default_style",
+    strip_prefix = "src/styles/builtin/default",
+)
+
+qt_generate_qrc(
+    name = "vkb_retro_style_qrc",
+    srcs = glob(["src/styles/builtin/retro/**"]),
+    prefix = "/qt-project.org/imports/QtQuick/VirtualKeyboard/Styles/Builtin/retro",
+    qrc_name = "virtualkeyboard_retro_style",
+    strip_prefix = "src/styles/builtin/retro",
+)
+
+qt_qml_module(
+    name = "qtvkbbuiltinstyles",
+    srcs = [
+        "src/styles/builtin/qtquickvirtualkeyboardbstylesbuiltinplugin.cpp",
+        ":vkb_default_style_qrc",
+        ":vkb_retro_style_qrc",
+    ],
+    hdrs = ["src/styles/builtin/qtquickvirtualkeyboardbstylesbuiltinplugin.h"],
+    generate_plugin = False,
+    import_name = "QtQuick.VirtualKeyboard.Styles.Builtin",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/styles/builtin"],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuickVirtualKeyboardStylesBuiltinPlugin",
+    plugin_target = "qtvkbbuiltinstylesplugin",
+    deps = [
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+qt_qml_module(
+    name = "qtvkbstyles",
+    srcs = [
+        "src/styles/qtquickvirtualkeyboardstylesplugin.cpp",
+        "src/styles/svgimageprovider.cpp",
+    ],
+    hdrs = [
+        "src/styles/qtquickvirtualkeyboardstylesplugin.h",
+        "src/styles/svgimageprovider.h",
+    ],
+    generate_plugin = False,
+    import_name = "QtQuick.VirtualKeyboard.Styles",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/styles"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuickVirtualKeyboardStylesPlugin",
+    plugin_target = "qtvkbstylesplugin",
+    qml_files = glob([
+        "src/styles/*.qml",
+        "src/styles/*.js",
+    ]),
+    qml_imports = ["QtQuick.VirtualKeyboard.Styles.Builtin auto"],
+    strip_prefix = "src/styles",
+    deps = [
+        ":qtvkbbuiltinstyles",
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+        "@qtsvg//:svg",
+    ],
+)
+
+# ============================================================================
+# Input Method Plugins (Hangul, Thai, OpenWnn, Pinyin, TCIme)
+# ============================================================================
+
+qt_qml_module(
+    name = "qtvkbhangul",
+    srcs = [
+        "src/plugins/hangul/hangul.cpp",
+        "src/plugins/hangul/hangulinputmethod.cpp",
+    ],
+    hdrs = [
+        "src/plugins/hangul/hangul_p.h",
+        "src/plugins/hangul/hangulinputmethod_p.h",
+    ],
+    import_name = "QtQuick.VirtualKeyboard.Plugins.Hangul",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/plugins/hangul"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_Plugins_HangulPlugin",
+    plugin_target = "qtvkbhangulplugin",
+    deps = [
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+qt_qml_module(
+    name = "qtvkbthai",
+    srcs = ["src/plugins/thai/thaiinputmethod.cpp"],
+    hdrs = ["src/plugins/thai/thaiinputmethod_p.h"],
+    import_name = "QtQuick.VirtualKeyboard.Plugins.Thai",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/plugins/thai"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_Plugins_ThaiPlugin",
+    plugin_target = "qtvkbthaiplugin",
+    deps = [
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+OPENWNN_MOC_HDRS = [
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/composingtext.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/kanaconverter.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/letterconverter.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/openwnnclauseconverterjajp.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/openwnndictionary.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/openwnnenginejajp.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/romkan.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/romkanfullkatakana.h",
+    "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/romkanhalfkatakana.h",
+]
+
+qt_cc_library(
+    name = "openwnn",
+    srcs = glob([
+        "src/plugins/openwnn/3rdparty/openwnn/wnnDictionary/engine/*.c",
+        "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/*.c",
+        "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/*.cpp",
+    ]),
+    hdrs = glob([
+        "src/plugins/openwnn/3rdparty/openwnn/wnnDictionary/include/*.h",
+        "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/*.h",
+        "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include/*.h",
+    ]),
+    applicable_licenses = [":license_openwnn"],
+    copts = ["-w"],
+    defines = ["HAVE_OPENWNN"],
+    includes = [
+        "src/plugins/openwnn/3rdparty/openwnn/wnnDictionary/include",
+        "src/plugins/openwnn/3rdparty/openwnn/wnnEngine",
+        "src/plugins/openwnn/3rdparty/openwnn/wnnEngine/include",
+    ],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_BUILDING_QT",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    deps = ["@qtbase//:core"],
+)
+
+qt_qml_module(
+    name = "qtvkbopenwnn",
+    srcs = ["src/plugins/openwnn/openwnninputmethod.cpp"],
+    hdrs = ["src/plugins/openwnn/openwnninputmethod_p.h"],
+    import_name = "QtQuick.VirtualKeyboard.Plugins.OpenWNN",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/plugins/openwnn"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_Plugins_OpenWNNPlugin",
+    plugin_target = "qtvkbopenwnnplugin",
+    deps = [
+        ":openwnn",
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+cc_library(
+    name = "pinyin",
+    srcs = glob(["src/plugins/pinyin/3rdparty/pinyin/share/*.cpp"]),
+    hdrs = glob(["src/plugins/pinyin/3rdparty/pinyin/include/*.h"]),
+    applicable_licenses = [":license_pinyin"],
+    copts = ["-w"],
+    defines = ["HAVE_PINYIN"],
+    includes = ["src/plugins/pinyin/3rdparty/pinyin/include"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    deps = ["@qtbase//:core"],
+)
+
+qt_generate_qrc(
+    name = "pinyin_dict_qrc",
+    srcs = ["src/plugins/pinyin/3rdparty/pinyin/data/dict_pinyin.dat"],
+    prefix = "/qt-project.org/imports/QtQuick/VirtualKeyboard",
+    strip_prefix = "src/plugins/pinyin",
+)
+
+qt_qml_module(
+    name = "qtvkbpinyin",
+    srcs = [
+        "src/plugins/pinyin/pinyindecoderservice.cpp",
+        "src/plugins/pinyin/pinyininputmethod.cpp",
+        ":pinyin_dict_qrc",
+    ],
+    hdrs = [
+        "src/plugins/pinyin/pinyindecoderservice_p.h",
+        "src/plugins/pinyin/pinyininputmethod_p.h",
+    ],
+    import_name = "QtQuick.VirtualKeyboard.Plugins.Pinyin",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/plugins/pinyin"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_Plugins_PinyinPlugin",
+    plugin_target = "qtvkbpinyinplugin",
+    deps = [
+        ":pinyin",
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+cc_library(
+    name = "tcime",
+    srcs = glob(["src/plugins/tcime/3rdparty/tcime/*.cpp"]),
+    hdrs = glob(["src/plugins/tcime/3rdparty/tcime/*.h"]),
+    applicable_licenses = [":license_tcime"],
+    copts = ["-w"],
+    defines = ["HAVE_TCIME"],
+    includes = ["src/plugins/tcime/3rdparty/tcime"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    deps = ["@qtbase//:core"],
+)
+
+qt_generate_qrc(
+    name = "tcime_dict_qrc",
+    srcs = [
+        "src/plugins/tcime/3rdparty/tcime/data/qt/dict_cangjie.dat",
+        "src/plugins/tcime/3rdparty/tcime/data/qt/dict_phrases.dat",
+        "src/plugins/tcime/3rdparty/tcime/data/qt/dict_zhuyin.dat",
+    ],
+    prefix = "/qt-project.org/imports/QtQuick/VirtualKeyboard",
+    strip_prefix = "src/plugins/tcime",
+)
+
+qt_qml_module(
+    name = "qtvkbtcime",
+    srcs = [
+        "src/plugins/tcime/tcinputmethod.cpp",
+        ":tcime_dict_qrc",
+    ],
+    hdrs = ["src/plugins/tcime/tcinputmethod_p.h"],
+    import_name = "QtQuick.VirtualKeyboard.Plugins.TCIme",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    includes = ["src/plugins/tcime"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_Plugins_TCImePlugin",
+    plugin_target = "qtvkbtcimeplugin",
+    deps = [
+        ":tcime",
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+qt_qml_module(
+    name = "qtvkbplugins",
+    import_name = "QtQuick.VirtualKeyboard.Plugins",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboard_PluginsPlugin",
+    plugin_target = "qtvkbpluginsplugin",
+    qml_imports = [
+        "QtQuick.VirtualKeyboard.Plugins.Hangul auto",
+        "QtQuick.VirtualKeyboard.Plugins.OpenWNN auto",
+        "QtQuick.VirtualKeyboard.Plugins.Pinyin auto",
+        "QtQuick.VirtualKeyboard.Plugins.TCIme auto",
+        "QtQuick.VirtualKeyboard.Plugins.Thai auto",
+    ],
+    deps = [
+        ":qtvkbhangul",
+        ":qtvkbhangulplugin",
+        ":qtvkbopenwnn",
+        ":qtvkbopenwnnplugin",
+        ":qtvkbpinyin",
+        ":qtvkbpinyinplugin",
+        ":qtvkbtcime",
+        ":qtvkbtcimeplugin",
+        ":qtvkbthai",
+        ":qtvkbthaiplugin",
+        ":virtualkeyboard",
+        "@qtbase//:core",
+        "@qtdeclarative//:qml",
+    ],
+)
+
+# ============================================================================
+# QtQuick.VirtualKeyboard QML Module + PlatformInputContext Plugin
+# ============================================================================
+
+qt_qml_module(
+    name = "virtualkeyboardqml",
+    import_name = "QtQuick.VirtualKeyboard",
+    import_version = QT_VERSION_MAJOR_MINOR,
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    past_major_versions = ["1", "2"],
+    plugin_class_name = "QtQuick_VirtualKeyboardPlugin",
+    plugin_target = "qtvkbplugin",
+    qml_files = [
+        "src/virtualkeyboard/EnterKey.qml",
+        "src/virtualkeyboard/HandwritingInputPanel.qml",
+        "src/virtualkeyboard/InputPanel.qml",
+    ],
+    qml_imports = [
+        "QtQuick.VirtualKeyboard.Core auto",
+        "QtQuick.VirtualKeyboard.Components auto",
+        "QtQuick.VirtualKeyboard.Layouts auto",
+        "QtQuick.VirtualKeyboard.Plugins auto",
+        "QtQuick.VirtualKeyboard.Settings auto",
+        "QtQuick.VirtualKeyboard.Styles auto",
+    ],
+    strip_prefix = "src/virtualkeyboard",
+    deps = [
+        ":qtvkbcomponents",
+        ":qtvkbcomponentsplugin",
+        ":qtvkblayouts",
+        ":qtvkblayoutsplugin",
+        ":qtvkbplugins",
+        ":qtvkbpluginsplugin",
+        ":qtvkbsettingsplugin",
+        ":qtvkbstyles",
+        ":qtvkbstylesplugin",
+        ":virtualkeyboard",
+        ":virtualkeyboardplugin",
+        ":virtualkeyboardsettings",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtdeclarative//:qml",
+        "@qtdeclarative//:quick",
+    ],
+)
+
+qt_plugin(
+    name = "qtvirtualkeyboardplugin",
+    srcs = ["src/plugin/plugin.cpp"],
+    hdrs = ["src/plugin/plugin.h"],
+    includes = ["src/plugin"],
+    local_defines = [
+        "QT_ASCII_CAST_WARNINGS",
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_FROM_BYTEARRAY",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    plugin_class_name = "QVirtualKeyboardPlugin",
+    deps = [
+        ":qtvkbplugin",
+        ":virtualkeyboard",
+        ":virtualkeyboardqml",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+    ],
+)

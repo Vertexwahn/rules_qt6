@@ -1,0 +1,80 @@
+# QmlPreviewPrivate (src/qmlpreview/CMakeLists.txt): new in Qt 6.12, used by qmldbg_preview
+qt_depends_header(
+    name = "qmlpreviewprivate_depends_h",
+    out = "generated_exports/QtQmlPreviewDepends",
+    dep_modules = [
+        "QtCore",
+        "QtQml",
+    ],
+)
+
+qt_sync_headers(
+    name = "qmlpreviewprivate_sync_headers",
+    hdrs = glob(["src/qmlpreview/*.h"]),
+    generated_public_hdrs = [":qmlpreviewprivate_depends_h"],
+    internal_module = True,
+    module_name = "QtQmlPreview",
+    source_dir = "src/qmlpreview",
+    version = QT_VERSION,
+    deps = [
+        ":qml_sync_headers",
+        "@qtbase//:core_sync_headers",
+    ],
+)
+
+qt_internal_library(
+    name = "qmlpreviewprivate",
+    srcs = glob(["src/qmlpreview/*.cpp"]),
+    hdrs = glob(["src/qmlpreview/*.h"]),
+    copts = common_copts,
+    create_shared = False,
+    defines = ["QT_QMLPREVIEW_LIB"],
+    includes = ["src/qmlpreview"],
+    local_defines = common_local_defines + [
+        "QT_BUILD_QMLPREVIEW_LIB",
+        "QT_QML_LIB",
+        "QT_STATIC",
+    ],
+    deps = [
+        ":qml",
+        ":qmlpreviewprivate_sync_headers",
+        "@qtbase//:core",
+    ],
+)
+
+
+qt_static_plugin(
+    name = "qmldbg_preview",
+    srcs = glob(["src/plugins/qmltooling/qmldbg_preview/*.cpp"]),
+    hdrs = glob(["src/plugins/qmltooling/qmldbg_preview/*.h"]),
+    copts = common_copts,
+    includes = ["src/plugins/qmltooling/qmldbg_preview"],
+    local_defines = common_local_defines + [
+        "QT_GUI_LIB",
+        "QT_NETWORK_LIB",
+        "QT_PACKETPROTOCOL_LIB",
+        "QT_QML_LIB",
+        "QT_QUICK_LIB",
+    ],
+    moc_hdrs = [
+        "src/plugins/qmltooling/qmldbg_preview/proxytranslator.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmlclassicpreviewhandler.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmldebugtranslationservice.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmlinplacepreviewhandler.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmlpreviewfileloader.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmlpreviewhandler.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmlpreviewservice.h",
+        "src/plugins/qmltooling/qmldbg_preview/qqmlpreviewservicefactory.h",
+    ],
+    moc_srcs = ["src/plugins/qmltooling/qmldbg_preview/qqmldebugtranslationservice.cpp"],
+    plugin_class_name = "QQmlPreviewServiceFactory",
+    deps = [
+        ":packetprotocol",
+        ":qml",
+        ":qmlpreviewprivate",
+        ":quick",
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtbase//:network",
+    ],
+)

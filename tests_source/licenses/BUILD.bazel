@@ -1,0 +1,50 @@
+# Checks that the licenses of Qt built from source propagate (package_metadata), see
+# license_test.py for what each case must and must not contain.
+
+load("@rules_python//python:py_test.bzl", "py_test")
+load("@rules_qt//:qt.bzl", "qt_cc_binary")
+load(":licenses_used.bzl", "licenses_used")
+
+qt_cc_binary(
+    name = "qtbase_main",
+    srcs = ["main.cpp"],
+    deps = ["@rules_qt//:qt_core"],
+)
+
+# A binary that only uses qtbase: LGPL, no GPL-only Qt code
+licenses_used(
+    name = "qtbase_binary",
+    out = "qtbase_binary.json",
+    deps = [":qtbase_main"],
+)
+
+# The Shiboken6 generator: GPL-3.0-only with the Qt GPL exception (its output is not covered)
+licenses_used(
+    name = "shiboken_generator",
+    out = "shiboken_generator.json",
+    testonly = True,
+    deps = ["@qt//shiboken6:shiboken6_generator"],
+)
+
+# A PySide6 module: commercial, LGPL-3.0-only, GPL-2.0-only or GPL-3.0-only
+licenses_used(
+    name = "pyside_qtcore",
+    out = "pyside_qtcore.json",
+    testonly = True,
+    deps = ["@qt//pyside6:QtCore"],
+)
+
+py_test(
+    name = "license_test",
+    srcs = ["license_test.py"],
+    args = [
+        "$(rootpath :qtbase_binary)",
+        "$(rootpath :shiboken_generator)",
+        "$(rootpath :pyside_qtcore)",
+    ],
+    data = [
+        ":pyside_qtcore",
+        ":qtbase_binary",
+        ":shiboken_generator",
+    ],
+)

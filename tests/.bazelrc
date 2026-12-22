@@ -1,5 +1,8 @@
 # Settings for the current platform are applied automatically (e.g. build:windows on Windows)
 common --enable_platform_specific_config
+# Prevent protobuf's transitive rules_android dependency from registering
+# @androidsdk toolchains on runners with ANDROID_HOME set (broken on Bazel 9).
+common --repo_env=ANDROID_HOME=
 
 # Linux (GCC or Clang)
 build:linux --cxxopt=-std=c++20

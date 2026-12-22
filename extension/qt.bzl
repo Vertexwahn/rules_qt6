@@ -11,6 +11,10 @@ directly (e.g. `@qt_linux_x86_64//:plugins`), add them via `use_repo(qt, ...)`.
 
 load("//extension:download_qt.bzl", "QT_BASE_URLS", "download_qt")
 load("//extension:qt_versions.bzl", "DEFAULT_QT_VERSION", "QT_VERSIONS")
+load("//extension/qt_src:build.bzl", _build = "build")
+
+# Builds Qt from source - see extension/qt_src/build.bzl
+build = _build
 
 # Repositories that are always created and the platform of their prebuilt Qt
 _REPOSITORIES = {

@@ -1,0 +1,384 @@
+load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
+load("@qt//:qt.bzl", "qt_cc_library")
+load("@qt//:qt_internal_library.bzl", "qt_static_plugin")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+load("@qt//:qt_license.bzl", "qt_license")
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_binary.bzl", "py_binary")
+load("@shiboken6//:wheel.bzl", "pyside_wheel", "wheel_platform_tag")
+load(":pyside.bzl", "BUILT_MODULES", "GUI_PLUGINS_LINUX", "PYSIDE6", "pyside_modules", "pyside_pyi")
+
+package(
+    default_applicable_licenses = [":license"],
+    default_visibility = ["//visibility:public"],
+)
+
+# LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+qt_license(
+    name = "license",
+    kinds = [
+        "@qt//:LicenseRef-Qt-Commercial",
+        "@package_metadata//licenses/spdx:GPL-2.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
+    ],
+    text = "LICENSES/LGPL-3.0-only.txt",
+)
+
+exports_files(glob(["LICENSES/*.txt"]))
+
+exports_files(glob(["sources/pyside6/**"]) + [
+    # Imported by sources/pyside6/tests/init_paths.py.
+    "sources/shiboken6/tests/shiboken_paths.py",
+])
+
+_LIBPYSIDE = "sources/pyside6/libpyside"
+
+# ---------------------------------------------------------------------------
+# libpyside (sources/pyside6/libpyside/CMakeLists.txt). The resource file
+# (libpyside.qrc) only holds a logo that no code references, so it is not
+# built.
+# ---------------------------------------------------------------------------
+
+qt_cc_library(
+    name = "libpyside",
+    srcs = [_LIBPYSIDE + "/" + s for s in [
+        "class_property.cpp",
+        "dynamicqmetaobject.cpp",
+        "dynamicslot.cpp",
+        "feature_select.cpp",
+        "pyside.cpp",
+        "pyside_numpy.cpp",
+        "pysideclassdecorator.cpp",
+        "pysideclassinfo.cpp",
+        "pysidemetafunction.cpp",
+        "pysideproperty.cpp",
+        "pysideqenum.cpp",
+        "pysideqslotobject_p.cpp",
+        "pysidesignal.cpp",
+        "pysideslot.cpp",
+        "pysidestaticstrings.cpp",
+        "pysidevariantutils.cpp",
+        "pysideweakref.cpp",
+        "qobjectconnect.cpp",
+        "signalmanager.cpp",
+    ]],
+    hdrs = glob([_LIBPYSIDE + "/*.h"]),
+    copts = [
+        "-std=c++17",
+        "-fvisibility=hidden",
+    ],
+    includes = [_LIBPYSIDE],
+    # QT_NO_CAST_*: only while compiling libpyside, as upstream's
+    # directory-scoped CMAKE_CXX_FLAGS. Exported, they would remove Qt API
+    # (QByteArray(const char *), operator+) from every module's bindings.
+    local_defines = [
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_TO_ASCII",
+        "BUILD_LIBPYSIDE",
+        "QT_LEAN_HEADERS=1",
+        "QT_NO_KEYWORDS=1",
+    ],
+    moc_hdrs = [],
+    moc_srcs = [_LIBPYSIDE + "/dynamicslot.cpp"],
+    deps = [
+        "@qtbase//:core",
+        "@shiboken6//:libshiboken",
+    ],
+)
+
+# libpyside6.abi3.so.<M>.<m> (Linux), .dylib (macOS), .dll (Windows).
+cc_shared_library(
+    name = "libpyside_shared",
+    additional_linker_inputs = select({
+        "@platforms//os:windows": ["@shiboken6//:py_abi3_import_lib"],
+        "//conditions:default": [],
+    }),
+    dynamic_deps = [
+        "@qtbase//:core_shared",
+        "@shiboken6//:libshiboken_shared",
+    ],
+    shared_lib_name = select({
+        "@platforms//os:macos": "libpyside6.abi3." + QT_VERSION_MAJOR_MINOR + ".dylib",
+        "@platforms//os:windows": "libpyside6.abi3.dll",
+        "//conditions:default": "libpyside6.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    }),
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-undefined,dynamic_lookup"],
+        "@platforms//os:windows": ["$(execpath @shiboken6//:py_abi3_import_lib)"],
+        "//conditions:default": [],
+    }),
+    deps = [":libpyside"],
+)
+
+# ---------------------------------------------------------------------------
+# libpysideqml (sources/pyside6/libpysideqml/CMakeLists.txt): @QmlElement and
+# the other QML registration support, used by QtQml and the modules above it.
+# ---------------------------------------------------------------------------
+
+_LIBPYSIDEQML = "sources/pyside6/libpysideqml"
+
+qt_cc_library(
+    name = "libpysideqml",
+    srcs = glob([_LIBPYSIDEQML + "/*.cpp"]),
+    hdrs = glob([_LIBPYSIDEQML + "/*.h"]),
+    copts = [
+        "-std=c++17",
+        "-fvisibility=hidden",
+    ],
+    includes = [_LIBPYSIDEQML],
+    local_defines = [
+        "BUILD_LIBPYSIDEQML",
+        "QT_LEAN_HEADERS=1",
+        "QT_NO_KEYWORDS=1",
+    ],
+    moc_hdrs = [],
+    deps = [
+        ":libpyside",
+        "@qtbase//:core",
+        "@qtdeclarative//:qml",
+        "@shiboken6//:libshiboken",
+    ],
+)
+
+# libpyside6qml.abi3.so.<M>.<m> (Linux), .dylib (macOS), .dll (Windows).
+cc_shared_library(
+    name = "libpysideqml_shared",
+    additional_linker_inputs = select({
+        "@platforms//os:windows": ["@shiboken6//:py_abi3_import_lib"],
+        "//conditions:default": [],
+    }),
+    dynamic_deps = [
+        ":libpyside_shared",
+        "@qtbase//:core_shared",
+        "@qtdeclarative//:qml_shared",
+        "@shiboken6//:libshiboken_shared",
+    ],
+    shared_lib_name = select({
+        "@platforms//os:macos": "libpyside6qml.abi3." + QT_VERSION_MAJOR_MINOR + ".dylib",
+        "@platforms//os:windows": "libpyside6qml.abi3.dll",
+        "//conditions:default": "libpyside6qml.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    }),
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-undefined,dynamic_lookup"],
+        "@platforms//os:windows": ["$(execpath @shiboken6//:py_abi3_import_lib)"],
+        "//conditions:default": [],
+    }),
+    deps = [":libpysideqml"],
+)
+
+# Per-OS Qt platform plugins linked into PySide6.QtGui.
+cc_library(
+    name = "gui_platform_plugins",
+    visibility = ["//visibility:private"],
+    deps = select({
+        "@platforms//os:linux": GUI_PLUGINS_LINUX,
+        "@platforms//os:macos": ["@qtbase//:cocoa"],
+        "@platforms//os:windows": ["@qtbase//:windows"],
+        "//conditions:default": [],
+    }),
+)
+
+# sources/pyside6/plugins/uitools: the static Designer custom-widget
+# collection through which QUiLoader creates widgets registered from Python
+# (QUiLoader.registerCustomWidget); linked into PySide6.QtUiTools.
+_UIPLUGIN = "sources/pyside6/plugins/uitools"
+
+qt_static_plugin(
+    name = "uiplugin",
+    srcs = [
+        _UIPLUGIN + "/customwidget.cpp",
+        _UIPLUGIN + "/customwidgets.cpp",
+    ],
+    hdrs = [
+        _UIPLUGIN + "/customwidget.h",
+        _UIPLUGIN + "/customwidgets.h",
+    ],
+    copts = ["-std=c++17"],
+    includes = [_UIPLUGIN],
+    moc_hdrs = [
+        _UIPLUGIN + "/customwidget.h",
+        _UIPLUGIN + "/customwidgets.h",
+    ],
+    plugin_class_name = "PyCustomWidgets",
+    deps = [
+        "@qtbase//:core",
+        "@qtbase//:gui",
+        "@qtbase//:widgets",
+        "@qttools//:uiplugin",
+        "@shiboken6//:libshiboken",
+    ],
+)
+
+# ---------------------------------------------------------------------------
+# libpysideremoteobjects (sources/pyside6/libpysideremoteobjects): a static
+# library with Qt's RepParser compiled in (qt_process_qlalr upstream), for
+# QtRemoteObjects' dynamic .rep support. Linked into PySide6.QtRemoteObjects.
+# ---------------------------------------------------------------------------
+
+_LIBPYSIDERO = "sources/pyside6/libpysideremoteobjects"
+
+# The qlalr output of qtremoteobjects' parser.g, laid out for both
+# `#include <QtRemoteObjects/repparser.h>` (pysiderephandler_p.h) and the
+# bare includes inside the generated parser.
+[genrule(
+    name = "repparser_" + f.replace(".", "_"),
+    srcs = ["@qtremoteobjects//:repparser_grammar"],
+    outs = ["repparser/" + d + f],
+    cmd = "for s in $(SRCS); do case $$s in */%s) cp $$s $@;; esac; done" % f,
+) for d, f in [
+    ("", "rep_grammar.cpp"),
+    ("", "rep_grammar_p.h"),
+    ("", "repparser.cpp"),
+    ("QtRemoteObjects/", "repparser.h"),
+]]
+
+cc_library(
+    name = "libpysideremoteobjects",
+    srcs = glob([_LIBPYSIDERO + "/*.cpp"]) + [
+        "repparser/rep_grammar.cpp",
+        "repparser/repparser.cpp",
+    ],
+    hdrs = glob([_LIBPYSIDERO + "/*.h"]) + [
+        "repparser/QtRemoteObjects/repparser.h",
+        "repparser/rep_grammar_p.h",
+    ],
+    copts = [
+        "-std=c++17",
+        "-fvisibility=hidden",
+    ],
+    includes = [
+        _LIBPYSIDERO,
+        "repparser",
+        "repparser/QtRemoteObjects",
+    ],
+    local_defines = [
+        "QT_NO_CAST_FROM_ASCII",
+        "QT_NO_CAST_TO_ASCII",
+    ],
+    deps = [
+        ":libpyside",
+        "@qtbase//:core",
+        "@qtremoteobjects//:remoteobjects",
+        "@qtremoteobjects//:repparser_headers",
+        "@shiboken6//:libshiboken",
+    ],
+    alwayslink = True,
+)
+
+# Headers in the PySide6 directory that module headers and glue include
+# (qtcorehelper.h, qiopipe.h, ...).
+cc_library(
+    name = "pyside6_headers",
+    hdrs = glob([PYSIDE6 + "/*.h"]),
+    includes = [PYSIDE6],
+)
+
+# ---------------------------------------------------------------------------
+# Modules
+# ---------------------------------------------------------------------------
+
+pyside_modules()
+
+# ---------------------------------------------------------------------------
+# The PySide6 Python package
+# ---------------------------------------------------------------------------
+
+_MODULES = BUILT_MODULES
+
+# Substitutions for upstream's configure_file() of __init__.py.in and
+# _config.py.in. Build dates and commit hashes are left out so the package is
+# reproducible.
+_SUBSTITUTIONS = [
+    "s/@init_modules@/%s/" % ", ".join(['\"%s\"' % m for m in _MODULES]),
+    "s/@all_module_shortnames@/%s/" % ";".join([m[len("Qt"):] for m in _MODULES]),
+    "s/@FINAL_PACKAGE_VERSION@/" + QT_VERSION + "/",
+    "s/@BINDING_API_MAJOR_VERSION@/6/",
+    "s/@BINDING_API_MINOR_VERSION@/10/",
+    "s/@BINDING_API_MICRO_VERSION@/2/",
+    "s/@BINDING_API_PRE_RELEASE_VERSION_TYPE@//",
+    "s/@BINDING_API_PRE_RELEASE_VERSION@//",
+    "s/@SKIP_MYPY_TEST@//",
+    "s/@SHIBOKEN_SO_VERSION@/" + QT_VERSION_MAJOR_MINOR + "/",
+    "s/@PYSIDE_SO_VERSION@/" + QT_VERSION_MAJOR_MINOR + "/",
+    "/^@[A-Z_]*@$$/d",
+]
+
+[genrule(
+    name = "PySide6_" + out.replace(".", "_"),
+    srcs = [PYSIDE6 + "/" + src],
+    outs = ["PySide6/" + out],
+    cmd = "sed " + " ".join(["-e '%s'" % s for s in _SUBSTITUTIONS]) + " $< > $@",
+    visibility = ["//visibility:private"],
+) for src, out in [
+    ("__init__.py.in", "__init__.py"),
+    ("_config.py.in", "_config.py"),
+]]
+
+# PySide6.support (VoidPtr, deprecated helpers), installed as-is upstream.
+_SUPPORT_FILES = ["__init__.py", "deprecated.py", "generate_pyi.py"]
+
+[genrule(
+    name = "support_" + f,
+    srcs = [PYSIDE6 + "/support/" + f],
+    outs = ["PySide6/support/" + f],
+    cmd = "cp $< $@",
+) for f in _SUPPORT_FILES]
+
+py_library(
+    name = "PySide6",
+    srcs = [
+        ":PySide6/__init__.py",
+        ":PySide6/_config.py",
+    ] + [":PySide6/support/" + f for f in _SUPPORT_FILES],
+    data = [":" + m for m in _MODULES],
+    imports = ["."],
+    deps = ["@shiboken6//shiboken6"],
+)
+
+# ---------------------------------------------------------------------------
+# Type stubs (PySide6/<Module>.pyi and py.typed), as installed by upstream.
+# Separate from :PySide6 so that using the modules does not require running
+# the generator; :PySide6_typed adds them.
+# ---------------------------------------------------------------------------
+
+py_binary(
+    name = "generate_pyi",
+    srcs = ["tools/generate_pyi_main.py"],
+    main = "tools/generate_pyi_main.py",
+    deps = [":PySide6"],
+)
+
+pyside_pyi(
+    name = "pyi",
+    generator = ":generate_pyi",
+    modules = _MODULES,
+)
+
+genrule(
+    name = "py_typed",
+    outs = ["PySide6/py.typed"],
+    cmd = "touch $@",
+)
+
+py_library(
+    name = "PySide6_typed",
+    data = [
+        ":pyi",
+        ":py_typed",
+    ],
+    imports = ["."],
+    deps = [":PySide6"],
+)
+
+pyside_wheel(
+    name = "wheel",
+    dist_name = "PySide6",
+    exclude_packages = ["shiboken6"],
+    package = ":PySide6",
+    package_name = "PySide6",
+    platform_tag = wheel_platform_tag(),
+    requires_dist = ["shiboken6==" + QT_VERSION],
+    version = QT_VERSION,
+)

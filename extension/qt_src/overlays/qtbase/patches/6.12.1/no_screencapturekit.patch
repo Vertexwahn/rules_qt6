@@ -1,0 +1,35 @@
+--- a/src/plugins/platforms/cocoa/qcocoascreen.mm
++++ b/src/plugins/platforms/cocoa/qcocoascreen.mm
+@@ -3,7 +3,9 @@
+ // Qt-Security score:significant reason:default
+ 
+ #include <AppKit/AppKit.h>
++#if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
+ #include <ScreenCaptureKit/ScreenCaptureKit.h>
++#endif
+ 
+ #include "qcocoascreen.h"
+ 
+@@ -615,6 +617,14 @@
+ */
+ QPixmap QCocoaScreen::grabWindow(WId view, int x, int y, int width, int height) const
+ {
++#if !__has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
++    Q_UNUSED(view);
++    Q_UNUSED(x);
++    Q_UNUSED(y);
++    Q_UNUSED(width);
++    Q_UNUSED(height);
++    return {};
++#else
+     // ScreenCaptureKit brings down WindowServer on macOS 14 x86_64 VMs in CI
+     if (!QGuiApplicationPrivate::platformIntegration()->hasCapability(
+         QPlatformIntegration::ScreenWindowGrabbing)) {
+@@ -796,6 +806,7 @@
+     }
+ 
+     return windowPixmap;
++#endif
+ }
+ 
+ bool QCocoaScreen::isOnline() const

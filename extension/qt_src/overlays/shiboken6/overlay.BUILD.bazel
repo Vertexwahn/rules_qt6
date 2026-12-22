@@ -1,0 +1,356 @@
+load("//:shiboken.bzl", "py_abi3_import_lib")
+load("//:version.bzl", "QT_VERSION", "QT_VERSION_MAJOR_MINOR")
+load("@qt//:qt.bzl", "qt_cc_binary", "qt_cc_library")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+load("@qt//:qt_license.bzl", "qt_license")
+load("@rules_python//python:py_binary.bzl", "py_binary")
+
+package(
+    default_applicable_licenses = [":license"],
+    default_visibility = ["//visibility:public"],
+)
+
+# libshiboken, the Shiboken Python module and generated bindings:
+#   LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+qt_license(
+    name = "license",
+    kinds = [
+        "@qt//:LicenseRef-Qt-Commercial",
+        "@package_metadata//licenses/spdx:GPL-2.0-only",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
+        "@package_metadata//licenses/spdx:LGPL-3.0-only",
+    ],
+    text = "LICENSES/LGPL-3.0-only.txt",
+)
+
+# ApiExtractor and the shiboken6 generator (build tools only; their output is
+# not covered): LicenseRef-Qt-Commercial OR GPL-3.0-only WITH
+# Qt-GPL-exception-1.0 (LICENSES/Qt-GPL-exception-1.0.txt).
+qt_license(
+    name = "license_generator",
+    kinds = [
+        "@qt//:LicenseRef-Qt-Commercial",
+        "@qt//:Qt-GPL-exception-1.0",
+        "@package_metadata//licenses/spdx:GPL-3.0-only",
+    ],
+    text = "LICENSES/GPL-3.0-only.txt",
+)
+
+exports_files(glob(["LICENSES/*.txt"]))
+
+# Sources used by the packages below this one (shiboken6/, the tests).
+exports_files(glob(["sources/shiboken6/**"]))
+
+_SHIBOKEN = "sources/shiboken6"
+
+_VERSION = QT_VERSION
+
+# sources/shiboken6/cmake/ShibokenSetup.cmake
+_SHIBOKEN_DEFINES = [
+    "QT_NO_CAST_FROM_ASCII",
+    "QT_NO_CAST_TO_ASCII",
+]
+
+_SHIBOKEN_COPTS = ["-std=c++17"]
+
+# ---------------------------------------------------------------------------
+# ApiExtractor (sources/shiboken6/ApiExtractor/CMakeLists.txt)
+#
+# Built without libxslt/libxml2, as upstream does when they are not found:
+# that only disables docstring extraction (DISABLE_DOCSTRINGS), so docparser,
+# doxygenparser, qtdocparser and xmlutils_libxslt are not compiled.
+# CMAKE_CXX_COMPILER is deliberately not defined: the generator is always
+# given the hermetic compiler with --compiler-path.
+# ---------------------------------------------------------------------------
+
+_APIEXTRACTOR_SRCS = [_SHIBOKEN + "/ApiExtractor/" + s for s in [
+    "abstractmetaargument.cpp",
+    "abstractmetabuilder.cpp",
+    "abstractmetabuilder_helpers.cpp",
+    "abstractmetaenum.cpp",
+    "abstractmetafield.cpp",
+    "abstractmetafunction.cpp",
+    "abstractmetalang.cpp",
+    "abstractmetatype.cpp",
+    "addedfunction.cpp",
+    "anystringview_helpers.cpp",
+    "apiextractor.cpp",
+    "apiextractorresult.cpp",
+    "classdocumentation.cpp",
+    "codesnip.cpp",
+    "codesniphelpers.cpp",
+    "conditionalstreamreader.cpp",
+    "customconversion.cpp",
+    "documentation.cpp",
+    "dotview.cpp",
+    "filecache.cpp",
+    "enclosingclassmixin.cpp",
+    "fileout.cpp",
+    "include.cpp",
+    "messages.cpp",
+    "modifications.cpp",
+    "optionsparser.cpp",
+    "predefined_templates.cpp",
+    "propertyspec.cpp",
+    "pymethoddefentry.cpp",
+    "reporthandler.cpp",
+    "sourcelocation.cpp",
+    "textstream.cpp",
+    "typedatabase.cpp",
+    "typeparser.cpp",
+    "typesystem.cpp",
+    "typesystemparser.cpp",
+    "xmlutils.cpp",
+    "clangparser/clangbuilder.cpp",
+    "clangparser/clangdebugutils.cpp",
+    "clangparser/clangparser.cpp",
+    "clangparser/clangutils.cpp",
+    "clangparser/compilersupport.cpp",
+    "parser/codemodel.cpp",
+    "parser/enumvalue.cpp",
+    "parser/typeinfo.cpp",
+]]
+
+_APIEXTRACTOR_HDRS = glob([
+    _SHIBOKEN + "/ApiExtractor/*.h",
+    _SHIBOKEN + "/ApiExtractor/clangparser/*.h",
+    _SHIBOKEN + "/ApiExtractor/parser/*.h",
+])
+
+qt_cc_library(
+    name = "apiextractor",
+    srcs = _APIEXTRACTOR_SRCS,
+    hdrs = _APIEXTRACTOR_HDRS,
+    applicable_licenses = [":license_generator"],
+    copts = _SHIBOKEN_COPTS,
+    defines = _SHIBOKEN_DEFINES,
+    includes = [
+        _SHIBOKEN + "/ApiExtractor",
+        _SHIBOKEN + "/ApiExtractor/parser",
+    ],
+    local_defines = ["QT_LEAN_HEADERS=1"],
+    # The only Q_GADGET classes (for their Q_ENUMs).
+    moc_hdrs = [_SHIBOKEN + "/ApiExtractor/" + h for h in [
+        "abstractmetafunction.h",
+        "abstractmetalang.h",
+        "abstractmetatype.h",
+        "parser/codemodel.h",
+        "typesystem.h",
+    ]],
+    visibility = ["//visibility:private"],
+    deps = [
+        "@llvm-project//clang:libclang_static",
+        "@qtbase//:core",
+    ],
+)
+
+# ---------------------------------------------------------------------------
+# shiboken6 generator (sources/shiboken6/generator/CMakeLists.txt)
+# ---------------------------------------------------------------------------
+
+genrule(
+    name = "shibokenconfig_h",
+    srcs = [_SHIBOKEN + "/generator/shibokenconfig.h.in"],
+    outs = ["generated/shibokenconfig.h"],
+    cmd = "sed 's/@shiboken6_VERSION@/%s/' $< > $@" % _VERSION,
+    visibility = ["//visibility:private"],
+)
+
+cc_library(
+    name = "shibokenconfig",
+    hdrs = [":shibokenconfig_h"],
+    applicable_licenses = [":license_generator"],
+    strip_include_prefix = "generated",
+    visibility = ["//visibility:private"],
+)
+
+# The generator's headers, included unqualified ("cppgenerator.h", and
+# "qtdocgenerator.h", which main.cpp includes even without docstrings).
+cc_library(
+    name = "generator_headers",
+    hdrs = glob([
+        _SHIBOKEN + "/generator/*.h",
+        _SHIBOKEN + "/generator/shiboken/*.h",
+        _SHIBOKEN + "/generator/qtdoc/*.h",
+    ]),
+    applicable_licenses = [":license_generator"],
+    includes = [
+        _SHIBOKEN + "/generator",
+        _SHIBOKEN + "/generator/qtdoc",
+        _SHIBOKEN + "/generator/shiboken",
+    ],
+    visibility = ["//visibility:private"],
+    deps = [":apiextractor"],
+)
+
+qt_cc_binary(
+    name = "shiboken6_generator",
+    srcs = [_SHIBOKEN + "/generator/" + s for s in [
+        "defaultvalue.cpp",
+        "generator.cpp",
+        "generatorcontext.cpp",
+        "main.cpp",
+        "shiboken/cppgenerator.cpp",
+        "shiboken/cppgenerator_container.cpp",
+        "shiboken/cppgenerator_smartpointer.cpp",
+        "shiboken/overridecacheentry.cpp",
+        "shiboken/generatorargument.cpp",
+        "shiboken/headergenerator.cpp",
+        "shiboken/overloaddata.cpp",
+        "shiboken/shibokengenerator.cpp",
+    ]],
+    applicable_licenses = [":license_generator"],
+    autolink_plugins = False,
+    copts = _SHIBOKEN_COPTS,
+    defines = _SHIBOKEN_DEFINES,
+    moc_hdrs = [_SHIBOKEN + "/generator/shiboken/generatorargument.h"],
+    moc_srcs = [],
+    deps = [
+        ":apiextractor",
+        ":generator_headers",
+        ":shibokenconfig",
+        "@qtbase//:core",
+    ],
+)
+
+# ---------------------------------------------------------------------------
+# libshiboken (sources/shiboken6/libshiboken/CMakeLists.txt), built for the
+# Python limited API (abi3, Python >= 3.9) as upstream's wheels are, so one
+# build serves every Python version. NumPy support is not built.
+# ---------------------------------------------------------------------------
+
+_LIBSHIBOKEN = _SHIBOKEN + "/libshiboken"
+
+_SUPPORT = _SHIBOKEN + "/shibokenmodule/files.dir/shibokensupport"
+
+_SUPPORT_FILES = glob([_SUPPORT + "/**/*.py"])
+
+py_binary(
+    name = "embed_signature",
+    srcs = ["tools/embed_signature.py"],
+    visibility = ["//visibility:private"],
+)
+
+py_binary(
+    name = "build_wheel",
+    srcs = ["tools/build_wheel.py"],
+)
+
+[config_setting(
+    name = "wheel_" + name,
+    constraint_values = constraints,
+) for name, constraints in [
+    ("linux_x86_64", ["@platforms//os:linux", "@platforms//cpu:x86_64"]),
+    ("linux_aarch64", ["@platforms//os:linux", "@platforms//cpu:aarch64"]),
+    ("macos_arm64", ["@platforms//os:macos", "@platforms//cpu:aarch64"]),
+    ("macos_x86_64", ["@platforms//os:macos", "@platforms//cpu:x86_64"]),
+    ("windows_x86_64", ["@platforms//os:windows", "@platforms//cpu:x86_64"]),
+    ("windows_arm64", ["@platforms//os:windows", "@platforms//cpu:aarch64"]),
+]]
+
+# The `shibokensupport` package and the bootstrap loader, embedded into
+# libshiboken (see tools/embed_signature.py).
+genrule(
+    name = "signature_embed",
+    srcs = [_LIBSHIBOKEN + "/embed/signature_bootstrap.py"] + _SUPPORT_FILES,
+    outs = [
+        "generated/libshiboken/embed/signature_inc.h",
+        "generated/libshiboken/embed/signature_bootstrap_inc.h",
+    ],
+    cmd = " ".join([
+        "$(execpath :embed_signature)",
+        "$(RULEDIR)/generated/libshiboken/embed",
+        "$(execpath %s/embed/signature_bootstrap.py)" % _LIBSHIBOKEN,
+        "$(execpath %s/__init__.py)" % _SUPPORT,
+    ] + ["$(execpath %s)" % f for f in _SUPPORT_FILES]),
+    tools = [":embed_signature"],
+    visibility = ["//visibility:private"],
+)
+
+genrule(
+    name = "sbkversion_h",
+    srcs = [_LIBSHIBOKEN + "/sbkversion.h.in"],
+    outs = ["generated/libshiboken/sbkversion.h"],
+    # PYTHON_VERSION_* are unused; they are set to the limited API floor.
+    cmd = "sed -e 's/@shiboken_MAJOR_VERSION@/6/' -e 's/@shiboken_MINOR_VERSION@/10/' " +
+          "-e 's/@shiboken_MICRO_VERSION@/2/' -e 's/@Python_VERSION_MAJOR@/3/' " +
+          "-e 's/@Python_VERSION_MINOR@/9/' -e 's/@Python_VERSION_PATCH@/0/' $< > $@",
+    visibility = ["//visibility:private"],
+)
+
+cc_library(
+    name = "libshiboken",
+    srcs = [_LIBSHIBOKEN + "/" + s for s in [
+        "basewrapper.cpp",
+        "bindingmanager.cpp",
+        "bufferprocs_py37.cpp",
+        "debugfreehook.cpp",
+        "gilstate.cpp",
+        "helper.cpp",
+        "pep384impl.cpp",
+        "sbkarrayconverter.cpp",
+        "sbkbindingutils.cpp",
+        "sbkcontainer.cpp",
+        "sbkconverter.cpp",
+        "sbkcppstring.cpp",
+        "sbkenum.cpp",
+        "sbkerrors.cpp",
+        "sbkfeature_base.cpp",
+        "sbkmodule.cpp",
+        "sbknumpy.cpp",
+        "sbksmartpointer.cpp",
+        "sbkstaticstrings.cpp",
+        "sbkstring.cpp",
+        "sbktypefactory.cpp",
+        "shibokenbuffer.cpp",
+        "threadstatesaver.cpp",
+        "voidptr.cpp",
+        "signature/signature.cpp",
+        "signature/signature_extend.cpp",
+        "signature/signature_globals.cpp",
+        "signature/signature_helper.cpp",
+    ]] + [":signature_embed"],
+    hdrs = glob([_LIBSHIBOKEN + "/*.h"]) + [":sbkversion_h"],
+    copts = _SHIBOKEN_COPTS + ["-fvisibility=hidden"],
+    # PYTHON_LIMITED_API in upstream's CMake.
+    defines = ["Py_LIMITED_API=0x03090000"],
+    includes = [
+        _LIBSHIBOKEN,
+        "generated/libshiboken",
+    ],
+    local_defines = ["BUILD_LIBSHIBOKEN"],
+    # Included by sbknumpy.cpp.
+    textual_hdrs = [_LIBSHIBOKEN + "/" + s for s in [
+        "sbkcpptonumpy.cpp",
+        "sbknumpyarrayconverter.cpp",
+        "sbknumpyview.cpp",
+    ]],
+    deps = ["@rules_python//python/cc:current_py_cc_headers_abi3"],
+)
+
+py_abi3_import_lib(
+    name = "py_abi3_import_lib",
+)
+
+# libshiboken6.abi3.so.<M>.<m> (Linux), .dylib (macOS), .dll (Windows).
+# On Unix, Python symbols are left undefined and resolved from the interpreter
+# at load time; on Windows they link against python3.lib via py_abi3_import_lib.
+cc_shared_library(
+    name = "libshiboken_shared",
+    additional_linker_inputs = select({
+        "@platforms//os:windows": [":py_abi3_import_lib"],
+        "//conditions:default": [],
+    }),
+    shared_lib_name = select({
+        "@platforms//os:macos": "libshiboken6.abi3." + QT_VERSION_MAJOR_MINOR + ".dylib",
+        "@platforms//os:windows": "libshiboken6.abi3.dll",
+        "//conditions:default": "libshiboken6.abi3.so." + QT_VERSION_MAJOR_MINOR,
+    }),
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-undefined,dynamic_lookup"],
+        "@platforms//os:windows": ["$(execpath :py_abi3_import_lib)"],
+        "//conditions:default": [],
+    }),
+    deps = [":libshiboken"],
+)
